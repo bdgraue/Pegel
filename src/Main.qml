@@ -26,6 +26,7 @@ Kirigami.ApplicationWindow {
     readonly property var parsed: ({
         hidden: Model.parseSetting("hidden", config.hidden, []),
         names: Model.parseSetting("names", config.names, {}),
+        laneColors: Model.parseColors(config.laneColors),
         kinds: Model.parseSetting("kinds", config.kinds, Model.DEFAULT_KINDS),
         claudeManual: Model.parseSetting("claudeManual", config.claudeManual, []),
         claudeDisabled: Model.parseSetting("claudeDisabled", config.claudeDisabled, [])
@@ -142,6 +143,7 @@ Kirigami.ApplicationWindow {
         property string kinds: JSON.stringify(Model.DEFAULT_KINDS)
         property string hidden: "[]"
         property string names: "{}"
+        property string laneColors: "{}"
         property string claudeManual: "[]"
         property string claudeDisabled: "[]"
         property bool showNotSetUp: false
@@ -247,6 +249,7 @@ Kirigami.ApplicationWindow {
                                 Layout.fillWidth: true
                                 lane: modelData
                                 name: root.names[lane.key] ?? lane.label
+                                accent: Model.laneColor(lane, root.parsed.laneColors.value)
                                 now: root.now
                                 refreshMs: root.options.refreshMs
                                 colors: root.colors

@@ -113,6 +113,28 @@ TestCase {
         p.reject()
         compare(named("laneName:claude/profile:bbb").text, "Claude · Arbeit")
     }
+    function test_account_colors() {
+        open()
+        // A colour read from a property stays bound to it in QML, so the test keeps the text.
+        const automatic = String(named("laneBadge:claude/profile:bbb").color)
+        compare(String(named("laneBadge:claude/profile:aaa").color), automatic)
+        let p = prefs()
+        // Clicked programmatically: the account rows lie below the visible part of the dialog.
+        named("laneColorButton:claude/profile:bbb").click()
+        const picker = findChild(p, "colorPicker")
+        verify(picker)
+        picker.selectedColor = "#a1b2c3"
+        picker.accept()
+        p.accept()
+        compare(String(named("laneBadge:claude/profile:bbb").color), "#a1b2c3")
+        compare(String(named("laneBadge:claude/profile:aaa").color), automatic)
+        compare(named("settings").laneColors, '{"claude/profile:bbb":"#a1b2c3"}')
+        p = prefs()
+        named("laneColorReset:claude/profile:bbb").click()
+        p.accept()
+        compare(String(named("laneBadge:claude/profile:bbb").color), automatic)
+        compare(named("settings").laneColors, "{}")
+    }
     function test_preferences_layout() {
         open()
         const view = prefs().contentItem
@@ -185,5 +207,9 @@ TestCase {
         prefs()
         waitForRendering(win.contentItem)
         grabImage(win.contentItem.parent).save(fixture.artifact("settings.png"))
+        const view = named("preferences").contentItem
+        view.contentItem.contentY = view.contentItem.contentHeight - view.contentItem.height
+        waitForRendering(win.contentItem)
+        grabImage(win.contentItem.parent).save(fixture.artifact("settings-accounts.png"))
     }
 }

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 cmake_minimum_required(VERSION 3.21)
-project(pegel VERSION 0.1.2 LANGUAGES CXX
+project(pegel VERSION 0.1.3 LANGUAGES CXX
     DESCRIPTION "AI coding quota in the system tray"
     HOMEPAGE_URL "https://github.com/bdgraue/Pegel")
 
@@ -73,5 +73,5 @@ set(CPACK_DEBIAN_PACKAGE_HOMEPAGE "${PROJECT_HOMEPAGE_URL}")
 set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
 # QML modules are loaded at runtime, so dpkg-shlibdeps cannot see them.
 set(CPACK_DEBIAN_PACKAGE_DEPENDS
-    "qml6-module-org-kde-kirigami, qml6-module-org-kde-desktop, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-layouts, qml6-module-qtquick-templates, qml6-module-qtcore, qml6-module-qtqml, qml6-module-qtqml-models")
+    "qml6-module-org-kde-kirigami, qml6-module-org-kde-desktop, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-dialogs, qml6-module-qtquick-layouts, qml6-module-qtquick-templates, qml6-module-qtcore, qml6-module-qtqml, qml6-module-qtqml-models")
 include(CPack)
