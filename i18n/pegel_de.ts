@@ -97,6 +97,14 @@
         <translation>Konten</translation>
     </message>
     <message>
+        <source>Colour of %1</source>
+        <translation>Farbe von %1</translation>
+    </message>
+    <message>
+        <source>Automatic colour</source>
+        <translation>Automatische Farbe</translation>
+    </message>
+    <message>
         <source>Claude profile folders</source>
         <translation>Claude-Profilordner</translation>
     </message>
@@ -327,6 +335,10 @@
     <message>
         <source>%1 %</source>
         <translation>%1 %</translation>
+    </message>
+    <message>
+        <source>The colour %1 for %2 is invalid.</source>
+        <translation>Die Farbe %1 für %2 ist ungültig.</translation>
     </message>
     <message>
         <source>Default</source>

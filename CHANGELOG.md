@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3 · 29 November 2026
+
+Each account's badge colour can be chosen in the settings, next to its name. Without a choice Pegel keeps the automatic colour of the provider. The package now depends on `qml6-module-qtquick-dialogs` for the colour dialog.
+
 ## 0.1.2 · 26 November 2026
 
 A limit that is used up is reported once per cycle. Before, Pegel repeated the notification whenever the provider reported a slightly different reset time for the same cycle.

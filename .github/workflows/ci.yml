@@ -32,7 +32,7 @@ jobs:
             appstream desktop-file-utils \
             dbus-daemon fonts-dejavu-core qml6-module-qttest \
             qml6-module-org-kde-kirigami qml6-module-org-kde-desktop qml6-module-qtquick \
-            qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtquick-templates \
+            qml6-module-qtquick-controls qml6-module-qtquick-dialogs qml6-module-qtquick-layouts qml6-module-qtquick-templates \
             qml6-module-qtcore qml6-module-qtqml qml6-module-qtqml-models
       - uses: actions/checkout@v7
       - name: Tests

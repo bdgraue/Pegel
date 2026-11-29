@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtQuick.Controls as Controls
+import QtQuick.Dialogs
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import Pegel
@@ -79,6 +80,7 @@ Kirigami.Dialog {
             const row = accountRows.itemAt(i)
             row.checked = !parsed.hidden.value.includes(row.modelData.key)
             row.name = parsed.names.value[row.modelData.key] ?? ""
+            row.accent = parsed.laneColors.value[row.modelData.key] ?? ""
         }
         for (let i = 0; i < folderRows.count; ++i) {
             const row = folderRows.itemAt(i)
@@ -98,6 +100,7 @@ Kirigami.Dialog {
     onAccepted: {
         const hidden = parsed.hidden.value.slice()
         const names = Object.assign({}, parsed.names.value)
+        const laneColors = Object.assign({}, parsed.laneColors.value)
         for (let i = 0; i < accountRows.count; ++i) {
             const row = accountRows.itemAt(i)
             const key = row.modelData.key
@@ -106,6 +109,10 @@ Kirigami.Dialog {
                 names[key] = row.name.trim()
             else
                 delete names[key]
+            if (row.accent)
+                laneColors[key] = row.accent
+            else
+                delete laneColors[key]
         }
         const selected = Object.assign({}, parsed.kinds.value)
         for (let i = 0; i < kinds.count; ++i) {
@@ -115,6 +122,7 @@ Kirigami.Dialog {
         }
         updateSetting("hidden", hidden)
         updateSetting("names", names)
+        updateSetting("laneColors", laneColors)
         updateSetting("kinds", selected)
         settings.refreshMinutes = interval.value
         settings.notify = notify.checked
@@ -229,6 +237,9 @@ Kirigami.Dialog {
                     required property var modelData
                     property alias checked: shown.checked
                     property alias name: nameField.text
+                    property alias label: shown.text
+                    // Empty means the automatic colour of the provider.
+                    property string accent: ""
                     Layout.fillWidth: true
                     spacing: 0
                     Controls.CheckBox {
@@ -236,14 +247,55 @@ Kirigami.Dialog {
                         objectName: "laneVisible:" + account.modelData.key
                         text: dialog.defaultNames[account.modelData.key] ?? account.modelData.label
                     }
-                    Controls.TextField {
-                        id: nameField
+                    RowLayout {
                         Layout.fillWidth: true
-                        objectName: "laneNameField:" + account.modelData.key
-                        placeholderText: dialog.defaultNames[account.modelData.key] ?? account.modelData.label
+                        Controls.TextField {
+                            id: nameField
+                            Layout.fillWidth: true
+                            objectName: "laneNameField:" + account.modelData.key
+                            placeholderText: dialog.defaultNames[account.modelData.key] ?? account.modelData.label
+                        }
+                        Controls.Button {
+                            objectName: "laneColorButton:" + account.modelData.key
+                            Accessible.name: qsTr("Colour of %1").arg(account.label)
+                            Controls.ToolTip.text: Accessible.name
+                            Controls.ToolTip.visible: hovered
+                            Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
+                            implicitWidth: implicitHeight
+                            contentItem: Rectangle {
+                                radius: width / 2
+                                color: Model.laneColor(account.modelData,
+                                                       account.accent ? {[account.modelData.key]: account.accent} : {})
+                            }
+                            onClicked: {
+                                colorPicker.account = account
+                                colorPicker.selectedColor = contentItem.color
+                                colorPicker.open()
+                            }
+                        }
+                        Controls.ToolButton {
+                            objectName: "laneColorReset:" + account.modelData.key
+                            icon.name: "edit-undo"
+                            display: Controls.AbstractButton.IconOnly
+                            text: qsTr("Automatic colour")
+                            Controls.ToolTip.text: text
+                            Controls.ToolTip.visible: hovered
+                            Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
+                            enabled: account.accent !== ""
+                            onClicked: account.accent = ""
+                        }
                     }
                 }
             }
         }
+    }
+
+    ColorDialog {
+        id: colorPicker
+        objectName: "colorPicker"
+        property Item account
+        title: account ? qsTr("Colour of %1").arg(account.label) : ""
+        onAccepted: account.accent = "#" + [selectedColor.r, selectedColor.g, selectedColor.b]
+            .map(v => Math.round(v * 255).toString(16).padStart(2, "0")).join("")
     }
 }

@@ -10,6 +10,7 @@ ColumnLayout {
     id: card
     required property var lane
     required property string name
+    required property color accent
     required property real now
     required property int refreshMs
     required property var colors
@@ -31,13 +32,8 @@ ColumnLayout {
                     anchors.fill: parent
                     radius: width / 2
                     visible: image.status !== Image.Ready
-                    color: {
-                        const palette = ["#346488", "#794f71", "#406d66", "#8b5a39", "#62588f", "#466281"]
-                        let hash = 0
-                        for (let i = 0; i < card.lane.provider.length; ++i)
-                            hash = (hash * 31 + card.lane.provider.charCodeAt(i)) >>> 0
-                        return palette[hash % palette.length]
-                    }
+                    objectName: "laneBadge:" + card.lane.key
+                    color: card.accent
                     Controls.Label {
                         anchors.centerIn: parent
                         text: card.lane.label.slice(0, 1).toUpperCase()

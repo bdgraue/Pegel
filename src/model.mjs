@@ -186,6 +186,24 @@ export function windowView(lane, w, now, refreshMs) {
              dimmed: w.untrusted || expired || isOld(lane, now, refreshMs), indent: !!w.shareOf };
 }
 
+const AUTOMATIC_COLORS = ["#346488", "#794f71", "#406d66", "#8b5a39", "#62588f", "#466281"];
+
+export function isColor(value) {
+    return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
+}
+
+// A colour the user picked wins; without one, the provider name picks a fixed colour from the palette.
+export function laneColor(lane, colors) {
+    const chosen = colors[lane.key];
+    if (chosen !== undefined) {
+        if (!isColor(chosen)) throw new Error(qsTr("The colour %1 for %2 is invalid.").arg(String(chosen)).arg(lane.key));
+        return chosen.toLowerCase();
+    }
+    let hash = 0;
+    for (let i = 0; i < lane.provider.length; ++i) hash = (hash * 31 + lane.provider.charCodeAt(i)) >>> 0;
+    return AUTOMATIC_COLORS[hash % AUTOMATIC_COLORS.length];
+}
+
 export function laneNames(lanes, names) {
     const result = {};
     for (const lane of lanes) {
@@ -367,4 +385,10 @@ export function parseSetting(name, text, fallback) {
         // Keep the original setting on disk until the user changes this field.
     }
     return { value: fallback, error: qsTr("The setting %1 is unreadable and was ignored.").arg(name) };
+}
+
+export function parseColors(text) {
+    const parsed = parseSetting("laneColors", text, {});
+    if (parsed.error || Object.values(parsed.value).every(isColor)) return parsed;
+    return { value: {}, error: qsTr("The setting %1 is unreadable and was ignored.").arg("laneColors") };
 }

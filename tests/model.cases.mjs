@@ -112,6 +112,16 @@ cases["keeps the cycle when the reported reset time only jitters"] = a => {
     a.deepEqual(step(95,380+0.4),["5 hours at 95 %"]);
     a.deepEqual(step(96,380-0.4),[]);
 };
+cases["takes the account colour from the settings or from the provider"] = a => {
+    const lane={key:"claude/b",provider:"claude"}, other={key:"codex/default",provider:"codex"};
+    a.equal(M.laneColor(lane,{"claude/b":"#A1B2C3"}),"#a1b2c3");
+    a.equal(M.laneColor(lane,{}),M.laneColor({key:"claude/a",provider:"claude"},{}));
+    a.match(M.laneColor(other,{"claude/b":"#a1b2c3"}),/^#[0-9a-f]{6}$/);
+    a.throws(()=>M.laneColor(lane,{"claude/b":"red"}),/colour red for claude\/b is invalid/);
+    a.deepEqual(M.parseColors('{"claude/b":"#a1b2c3"}'),{value:{"claude/b":"#a1b2c3"},error:""});
+    a.deepEqual(M.parseColors('{"claude/b":"red"}'),{value:{},error:"The setting laneColors is unreadable and was ignored."});
+    a.deepEqual(["#00ff00","#00FF00","#0f0","00ff00",""].map(M.isColor),[true,true,false,false,false]);
+};
 cases["discovers profiles and starts quota-axi with a clean environment"] = a => {
     const c=(path,flags)=>Object.assign({path,canonicalPath:path,isDir:true},flags);
     const p=M.claudeProfiles([c("/a",{hasSettings:true}),c("/b",{manual:true}),c("/alias",{manual:true,canonicalPath:"/a"}),
