@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4 · 30 November 2026
+
+Unticked accounts are no longer read. Pegel leaves a provider out of the quota-axi call once all its accounts are unticked and no longer hands unticked Claude profiles to quota-axi; the default Claude profile is still read while any Claude account is ticked. Unticked accounts stay in the settings so they can be ticked again, and changing the ticks reads at once.
+
 ## 0.1.3 · 29 November 2026
 
 Each account's badge colour can be chosen in the settings, next to its name. Without a choice Pegel keeps the automatic colour of the provider. The package now depends on `qml6-module-qtquick-dialogs` for the colour dialog.

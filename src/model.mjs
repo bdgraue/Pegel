@@ -357,10 +357,48 @@ export function claudeProfiles(candidates, disabled) {
     return { dirs, rejected };
 }
 
-export function invocation(quotaPath, found, shell, dirs) {
+// Accounts Pegel has seen, kept across reads so that an account quota-axi is no longer asked about stays
+// in the settings and can be switched on again.
+export function rememberAccounts(known, report) {
+    const result = Object.assign({}, known);
+    for (const lane of report.lanes)
+        result[lane.key] = { provider: lane.provider, label: lane.label, profileDir: lane.profileDir };
+    return result;
+}
+
+export function knownLanes(known) {
+    return Object.keys(known).map(key => Object.assign({ key }, known[key]));
+}
+
+export function parseAccounts(text) {
+    const parsed = parseSetting("accounts", text, {});
+    const valid = entry => entry !== null && typeof entry === "object" && typeof entry.provider === "string"
+        && PROVIDER_NAME.test(entry.provider) && typeof entry.label === "string" && typeof entry.profileDir === "string";
+    if (parsed.error || Object.values(parsed.value).every(valid)) return parsed;
+    return { value: {}, error: qsTr("The setting %1 is unreadable and was ignored.").arg("accounts") };
+}
+
+const PROVIDER_NAME = /^[a-z0-9][a-z0-9-]*$/;
+
+// What quota-axi is asked about. A provider whose known accounts are all hidden is left out. Hidden Claude
+// profiles are not handed over; quota-axi still reads the default profile whenever Claude is asked at all.
+// providers is null while nothing is left out, so that quota-axi also reports providers Pegel has not seen yet.
+export function readScope(known, hidden, defaultClaudeDir) {
+    const lanes = knownLanes(known);
+    const providers = [...new Set(lanes.map(l => l.provider))];
+    const left = providers.filter(p => !lanes.every(l => l.provider !== p || hidden.includes(l.key)));
+    const skippedDirs = lanes.filter(l => l.provider === "claude" && hidden.includes(l.key) && l.profileDir
+                                          && l.profileDir !== defaultClaudeDir).map(l => l.profileDir);
+    return { providers: left.length === providers.length ? null : left, skippedDirs };
+}
+
+export function invocation(quotaPath, found, shell, dirs, providers = null) {
     const direct = quotaPath || found;
     if (!direct && !shell) throw new Error(qsTr("quota-axi was not found."));
-    return { program: direct || shell, args: direct ? QUOTA_ARGS : ["-lic", "exec quota-axi --json --full"],
+    if (providers !== null && (!providers.length || !providers.every(p => PROVIDER_NAME.test(p))))
+        throw new Error(qsTr("Pegel cannot ask quota-axi about the providers %1.").arg(providers.join(", ")));
+    const args = providers === null ? QUOTA_ARGS : QUOTA_ARGS.concat(["--provider", providers.join(",")]);
+    return { program: direct || shell, args: direct ? args : ["-lic", "exec quota-axi " + args.join(" ")],
              env: { remove: ENV_REMOVE, removePrefixes: ENV_REMOVE_PREFIXES,
                     set: dirs.length ? { QUOTA_AXI_CLAUDE_PROFILES: dirs.join(":") } : {} } };
 }
