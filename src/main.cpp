@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Pegel contributors
 
+#include "about.h"
+
 #include <KDBusService>
+#include <KLocalizedQmlContext>
 #include <QApplication>
 #include <QCommandLineParser>
 #include <QIcon>
@@ -14,23 +17,20 @@
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
-    QApplication::setApplicationName(QStringLiteral("pegel"));
-    QApplication::setApplicationDisplayName(QStringLiteral("Pegel"));
-    QApplication::setApplicationVersion(QStringLiteral(PEGEL_VERSION));
-    // Registers on D-Bus as io.github.bdgraue.pegel.
-    QApplication::setOrganizationDomain(QStringLiteral("bdgraue.github.io"));
-    // Settings land in ~/.config/pegel/pegel.conf instead of a folder named after the domain.
-    QApplication::setOrganizationName(QStringLiteral("pegel"));
-    QApplication::setDesktopFileName(QStringLiteral("io.github.bdgraue.Pegel"));
-    QApplication::setWindowIcon(QIcon(QStringLiteral(":/qt/qml/Pegel/data/pegel.svg")));
-    // Closing the window only hides it; the tray icon keeps the app running.
-    QApplication::setQuitOnLastWindowClosed(false);
 
     // Translations are compiled into the binary under :/i18n (qt_add_translations); a language without one stays English.
+    // Loaded first so that the texts of the about data are translated too.
     QTranslator translator;
     if (translator.load(QLocale(), QStringLiteral("pegel"), QStringLiteral("_"), QStringLiteral(":/i18n"))) {
         QCoreApplication::installTranslator(&translator);
     }
+
+    setPegelAboutData(QStringLiteral(PEGEL_VERSION));
+    // Settings land in ~/.config/pegel/pegel.conf instead of a folder named after the domain.
+    QApplication::setOrganizationName(QStringLiteral("pegel"));
+    QApplication::setWindowIcon(QIcon(QStringLiteral(":/qt/qml/Pegel/data/pegel.svg")));
+    // Closing the window only hides it; the tray icon keeps the app running.
+    QApplication::setQuitOnLastWindowClosed(false);
 
     QCommandLineParser parser;
     parser.setApplicationDescription(QCoreApplication::translate("main", "AI coding quota of all your accounts, in the tray."));
@@ -48,6 +48,8 @@ int main(int argc, char *argv[])
     KDBusService service(KDBusService::Unique);
 
     QQmlApplicationEngine engine;
+    // Kirigami Addons translate their own texts (settings window, about page) with i18nd() from this context.
+    KLocalization::setupLocalizedContext(&engine);
     engine.setInitialProperties({{QStringLiteral("startHidden"), parser.isSet(hidden)}});
     engine.loadFromModule("Pegel", "Main");
     if (engine.rootObjects().isEmpty()) {

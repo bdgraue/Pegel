@@ -357,6 +357,8 @@ export function claudeProfiles(candidates, disabled) {
     return { dirs, rejected };
 }
 
+const PROVIDER_NAME = /^[a-z0-9][a-z0-9-]*$/;
+
 // Accounts Pegel has seen, kept across reads so that an account quota-axi is no longer asked about stays
 // in the settings and can be switched on again.
 export function rememberAccounts(known, report) {
@@ -377,8 +379,6 @@ export function parseAccounts(text) {
     if (parsed.error || Object.values(parsed.value).every(valid)) return parsed;
     return { value: {}, error: qsTr("The setting %1 is unreadable and was ignored.").arg("accounts") };
 }
-
-const PROVIDER_NAME = /^[a-z0-9][a-z0-9-]*$/;
 
 // What quota-axi is asked about. A provider whose known accounts are all hidden is left out. Hidden Claude
 // profiles are not handed over; quota-axi still reads the default profile whenever Claude is asked at all.

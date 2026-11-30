@@ -14,13 +14,15 @@ By default Pegel reads the output of `quota-axi --json --full` every five minute
 
 Pegel recognises Claude profiles by their usual contents in `~/.claude` and `~/.claude-*`. You can add further folders in the settings and give accounts names of your own. If quota-axi reports an expired session for a secondary profile, the sign-in command it shows can be copied.
 
-In the settings you set the read interval, the kinds of limits that count and the warning threshold. Per account, limit and cycle Pegel reports reaching the threshold, a limit that is used up and its release after the reset. The first successful read serves as the baseline.
+The settings open in a window of their own, with the pages General, Accounts, quota-axi and About Pegel. Changes apply at once; there is no OK button. In the settings you set the read interval, the kinds of limits that count and the warning threshold. Per account, limit and cycle Pegel reports reaching the threshold, a limit that is used up and its release after the reset. The first successful read serves as the baseline.
 
 Each account has a colour for its badge. Pegel picks one from the provider name; the colour button next to the name field in the settings replaces it, and the reset button next to it brings the automatic colour back. Accounts you untick in the settings are not read. A provider whose accounts are all unticked is left out of the quota-axi call, and an unticked Claude profile is not handed to quota-axi. Two limits come from quota-axi: it always reads the default Claude profile `~/.claude` as long as any Claude account is ticked, and while a provider is left out, providers that a newer quota-axi adds only show up once every provider is ticked again. You can put your own SVG logos in `~/.local/share/pegel/icons/<provider>.svg`, for example `claude.svg`. Without a logo the provider's initial is shown. The settings are stored in `~/.config/pegel/pegel.conf`.
 
+The buttons in the main window follow the desktop's toolbar style. On KDE that is the setting `ToolButtonStyle` in the group `[Toolbar style]` of `~/.config/kdeglobals`; Pegel picks up a change while it runs. About Pegel, in the settings and in the menu of the main window, names the version, the licence (GPL-3.0-or-later), the libraries in use and the projects Pegel builds on.
+
 ## Running from source
 
-The build needs CMake, Ninja, a C++20 compiler, Qt 6.5 or later with Qt Quick, Linguist and Quick Test, and KF6 Kirigami, StatusNotifierItem and DBusAddons. The Ubuntu package list is in the [CI workflow](.github/workflows/ci.yml).
+The build needs CMake, Ninja, a C++20 compiler, Qt 6.5 or later with Qt Quick, Linguist and Quick Test, KF6 Kirigami, StatusNotifierItem, DBusAddons, CoreAddons and I18n, and Kirigami Addons. The Ubuntu package list is in the [CI workflow](.github/workflows/ci.yml).
 
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release

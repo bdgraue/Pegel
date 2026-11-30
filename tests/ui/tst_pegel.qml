@@ -17,16 +17,37 @@ TestCase {
         tryCompare(win, "loaded", true, 5000)
     }
     function named(name) {
-        const dialog = findChild(win, "preferences")
-        const obj = (dialog?.opened ? findChild(dialog.contentItem, name) : null) ?? findChild(win.contentItem, name) ?? findChild(win, name)
+        const obj = findChild(win.contentItem, name) ?? findChild(win, name)
         verify(obj, "Missing " + name)
         return obj
     }
-    function prefs() {
-        const p = named("preferences")
-        p.openSettings()
-        tryCompare(p, "opened", true)
-        return p
+    // Opens the settings window on one module and returns its page; settings apply without OK.
+    function settingsPage(module) {
+        const configuration = named("configuration")
+        if (configuration.configViewItem)
+            configuration.configViewItem.close()
+        tryCompare(configuration, "configViewItem", null)
+        win.openSettings(module)
+        verify(configuration.configViewItem)
+        // The about page is Kirigami Addons' own and has no object name; it is the only page with about data.
+        const isModule = page => module === "about" ? page?.aboutData !== undefined : page?.objectName === module + "Page"
+        tryVerify(() => isModule(configuration.configViewItem.pageStack.currentItem))
+        return configuration.configViewItem.pageStack.currentItem
+    }
+    function inPage(page, name) {
+        const obj = findChild(page, name)
+        verify(obj, "Missing " + name)
+        return obj
+    }
+    function setSwitch(page, name, checked) {
+        const box = inPage(page, name)
+        box.checked = checked
+        box.toggled()
+    }
+    function setText(page, name, text) {
+        const field = inPage(page, name)
+        field.text = text
+        field.editingFinished()
     }
     function readAgain() {
         win.refresh(true)
@@ -100,38 +121,35 @@ TestCase {
     }
     function test_preferences() {
         open()
-        let p = prefs()
-        named("laneNameField:claude/profile:bbb").text = "Arbeit"
-        named("laneVisible:codex/default").checked = false
-        named("showNotSetUpBox").checked = true
-        p.accept()
+        const page = settingsPage("accounts")
+        setText(page, "laneNameField:claude/profile:bbb", "Arbeit")
+        setSwitch(page, "laneVisible:codex/default", false)
+        setSwitch(page, "showNotSetUpBox", true)
         compare(named("laneName:claude/profile:bbb").text, "Claude · Arbeit")
-        verify(!findChild(win.contentItem, "lane:codex/default"))
+        tryVerify(() => !findChild(win.contentItem, "lane:codex/default"))
         verify(named("lane:cursor/default"))
-        p = prefs()
-        named("laneNameField:claude/profile:bbb").text = "Ignored"
-        p.reject()
-        compare(named("laneName:claude/profile:bbb").text, "Claude · Arbeit")
+        const general = settingsPage("general")
+        const interval = inPage(general, "intervalField")
+        interval.value = 7
+        compare(named("settings").refreshMinutes, 7)
+        setSwitch(general, "kind:model", true)
+        compare(JSON.parse(named("settings").kinds).model, true)
     }
     function test_account_colors() {
         open()
         // A colour read from a property stays bound to it in QML, so the test keeps the text.
         const automatic = String(named("laneBadge:claude/profile:bbb").color)
         compare(String(named("laneBadge:claude/profile:aaa").color), automatic)
-        let p = prefs()
-        // Clicked programmatically: the account rows lie below the visible part of the dialog.
-        named("laneColorButton:claude/profile:bbb").click()
-        const picker = findChild(p, "colorPicker")
-        verify(picker)
+        const page = settingsPage("accounts")
+        inPage(page, "laneColorButton:claude/profile:bbb").clicked()
+        const picker = inPage(page, "colorPicker")
         picker.selectedColor = "#a1b2c3"
         picker.accept()
-        p.accept()
         compare(String(named("laneBadge:claude/profile:bbb").color), "#a1b2c3")
         compare(String(named("laneBadge:claude/profile:aaa").color), automatic)
         compare(named("settings").laneColors, '{"claude/profile:bbb":"#a1b2c3"}')
-        p = prefs()
-        named("laneColorReset:claude/profile:bbb").click()
-        p.accept()
+        compare(String(inPage(page, "laneColorSwatch:claude/profile:bbb").color), "#a1b2c3")
+        inPage(page, "laneColorReset:claude/profile:bbb").clicked()
         compare(String(named("laneBadge:claude/profile:bbb").color), automatic)
         compare(named("settings").laneColors, "{}")
     }
@@ -139,64 +157,70 @@ TestCase {
         open()
         const argsOf = call => call.args.join(" ")
         compare(argsOf(fixture.calls()[0]), "--json --full")
-        let p = prefs()
-        named("laneVisible:agy/default").checked = false
-        named("laneVisible:claude/profile:bbb").checked = false
-        p.accept()
-        tryVerify(() => fixture.calls().length === 2)
+        let page = settingsPage("accounts")
+        setSwitch(page, "laneVisible:agy/default", false)
         tryCompare(win, "reading", false)
-        compare(argsOf(fixture.calls()[1]), "--json --full --provider claude,codex,opencode-go,openrouter,grok,cursor")
-        compare(fixture.calls()[1].env.QUOTA_AXI_CLAUDE_PROFILES, fixture.path("home/.claude"))
-        verify(!win.report.lanes.some(l => l.provider === "agy"))
-        p = prefs()
-        compare(named("laneVisible:agy/default").checked, false)
-        named("laneVisible:agy/default").checked = true
-        named("laneVisible:claude/profile:bbb").checked = true
-        p.accept()
+        setSwitch(page, "laneVisible:claude/profile:bbb", false)
         tryVerify(() => fixture.calls().length === 3)
         tryCompare(win, "reading", false)
-        compare(argsOf(fixture.calls()[2]), "--json --full")
+        compare(argsOf(fixture.calls()[2]), "--json --full --provider claude,codex,opencode-go,openrouter,grok,cursor")
+        compare(fixture.calls()[2].env.QUOTA_AXI_CLAUDE_PROFILES, fixture.path("home/.claude"))
+        verify(!win.report.lanes.some(l => l.provider === "agy"))
+        page = settingsPage("accounts")
+        compare(inPage(page, "laneVisible:agy/default").checked, false)
+        setSwitch(page, "laneVisible:agy/default", true)
+        tryCompare(win, "reading", false)
+        setSwitch(page, "laneVisible:claude/profile:bbb", true)
+        tryVerify(() => fixture.calls().length === 5)
+        tryCompare(win, "reading", false)
+        compare(argsOf(fixture.calls()[4]), "--json --full")
         verify(win.report.lanes.some(l => l.provider === "agy"))
     }
     function test_nothing_is_read_when_every_account_is_hidden() {
         open()
-        const p = prefs()
-        for (const lane of win.report.lanes)
-            named("laneVisible:" + lane.key).checked = false
-        p.accept()
+        fixture.setDelayMs(0)
+        const page = settingsPage("accounts")
+        for (const lane of win.report.lanes) {
+            setSwitch(page, "laneVisible:" + lane.key, false)
+            tryCompare(win, "reading", false)
+        }
+        const calls = fixture.calls().length
+        win.refresh(true)
         tryCompare(win, "reading", false)
-        wait(500)
-        compare(fixture.calls().length, 1)
+        compare(fixture.calls().length, calls)
         compare(win.report.lanes.length, 0)
         compare(win.readError, null)
     }
-    function test_preferences_layout() {
+    function test_toolbar_follows_desktop_style() {
         open()
-        const view = prefs().contentItem
-        const field = named("quotaPathField")
-        // The scroll view makes room for its scroll bar with this padding; the scenario has enough accounts to need one.
-        tryVerify(() => view.rightPadding > 0)
-        const left = field.mapToItem(view, 0, 0).x - view.leftPadding
-        const right = view.width - view.rightPadding - field.mapToItem(view, field.width, 0).x
-        verify(left > 0, `left ${left}`)
-        compare(right, left)
-        const top = name => named(name).mapToItem(view, 0, 0).y
-        const firstAccount = top("laneVisible:claude/profile:aaa")
-        for (const name of ["profileAddField", "quotaPathField", "autostartBox", "showNotSetUpBox"])
-            verify(top(name) < firstAccount, name + " is below the accounts")
+        // Without the Plasma platform theme the tests get Qt's own choice; tst_toolbarstyle.cpp covers the KDE setting.
+        compare(named("toolbar").display, ToolbarStyle.display)
+        const iconOnly = ToolbarStyle.display === 0
+        compare(named("refreshLabel").visible, !iconOnly)
+        compare(named("refreshIcon").visible, ToolbarStyle.display !== 1)
+        compare(named("refreshButton").Accessible.name, "Refresh")
+    }
+    function test_about() {
+        open()
+        const page = settingsPage("about")
+        compare(page.aboutData.componentName, "pegel")
+        compare(page.aboutData.displayName, "Pegel")
+        compare(page.aboutData.licenses[0].spdx, "GPL-3.0+")
+        compare(page.aboutData.components[0].name, "quota-axi")
     }
     function test_profiles() {
         open()
-        const p = prefs()
-        named("profile:" + fixture.path("home/.claude-work")).checked = false
-        named("profileAddField").text = "/srv/a:b"
-        named("profileAddButton").clicked()
-        verify(named("profileError").text.includes("colon"))
-        named("profileAddField").text = "/srv/team"
-        named("profileAddButton").clicked()
-        p.accept()
+        const page = settingsPage("sources")
+        setSwitch(page, "profile:" + fixture.path("home/.claude-work"), false)
         tryCompare(win, "reading", false)
-        compare(fixture.calls()[1].env.QUOTA_AXI_CLAUDE_PROFILES, fixture.path("home/.claude") + ":/srv/team")
+        inPage(page, "profileAddField").text = "/srv/a:b"
+        inPage(page, "profileAddButton").clicked()
+        verify(inPage(page, "profileError").text.includes("colon"))
+        inPage(page, "profileAddField").text = "/srv/team"
+        inPage(page, "profileAddButton").clicked()
+        tryCompare(win, "reading", false)
+        const last = fixture.calls()[fixture.calls().length - 1]
+        compare(last.env.QUOTA_AXI_CLAUDE_PROFILES, fixture.path("home/.claude") + ":/srv/team")
         verify(!findChild(win.contentItem, "lane:claude/profile:bbb"))
     }
     function test_all_profiles_disabled_with_legacy_default_lane() {
@@ -232,19 +256,17 @@ TestCase {
         fixture.setSetting("hidden", "[oops")
         open()
         compare(win.settingErrors[0], "The setting hidden is unreadable and was ignored.")
-        prefs().accept()
+        settingsPage("accounts")
         compare(named("settings").hidden, "[oops")
     }
     function test_artifacts() {
         open()
         waitForRendering(win.contentItem)
         grabImage(win.contentItem.parent).save(fixture.artifact("list.png"))
-        prefs()
-        waitForRendering(win.contentItem)
-        grabImage(win.contentItem.parent).save(fixture.artifact("settings.png"))
-        const view = named("preferences").contentItem
-        view.contentItem.contentY = view.contentItem.contentHeight - view.contentItem.height
-        waitForRendering(win.contentItem)
-        grabImage(win.contentItem.parent).save(fixture.artifact("settings-accounts.png"))
+        for (const module of ["general", "accounts", "sources", "about"]) {
+            const window = settingsPage(module).Window.window
+            waitForRendering(window.contentItem)
+            grabImage(window.contentItem).save(fixture.artifact("settings-" + module + ".png"))
+        }
     }
 }

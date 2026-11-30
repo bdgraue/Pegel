@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Controls as Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.kde.kirigamiaddons.settings as KirigamiSettings
 import Pegel
 import "model.mjs" as Model
 
@@ -23,6 +24,9 @@ Kirigami.ApplicationWindow {
     property var memory: ({primed: false, cycles: {}})
     property var rejectedFolders: []
     property string autostartError: ""
+    readonly property alias settings: config
+    readonly property var kindLabels: ({ session: qsTr("5 hours"), weekly: qsTr("Week"), monthly: qsTr("Month"),
+        model: qsTr("Model limits"), other: qsTr("Other limits") })
     readonly property var parsed: ({
         hidden: Model.parseSetting("hidden", config.hidden, []),
         names: Model.parseSetting("names", config.names, {}),
@@ -64,6 +68,16 @@ Kirigami.ApplicationWindow {
     onVisibleChanged: if (visible) onShow()
     Component.onCompleted: refresh(false)
 
+    // Writes a JSON setting and tells whether it changed.
+    function updateSetting(key, value) {
+        if (JSON.stringify(value) === JSON.stringify(parsed[key].value))
+            return false
+        config[key] = JSON.stringify(value)
+        return true
+    }
+    function openSettings(module) {
+        configuration.open(module ?? "")
+    }
     function configChanged() {
         if (reading)
             pendingConfigRead = true
@@ -181,19 +195,48 @@ Kirigami.ApplicationWindow {
             root.show()
             root.raise()
             root.requestActivate()
-            prefs.openSettings()
+            root.openSettings()
         }
     }
     Connections {
         target: Launcher
         function onAutostartFailed(message) { root.autostartError = message }
     }
-    Preferences {
-        id: prefs
-        settings: config
-        parsed: root.parsed
-        report: root.report
-        onReadRequested: root.configChanged()
+    KirigamiSettings.ConfigurationView {
+        id: configuration
+        objectName: "configuration"
+        window: root
+        title: qsTr("Pegel settings")
+        modules: [
+            KirigamiSettings.ConfigurationModule {
+                moduleId: "general"
+                text: qsTr("General")
+                icon.name: "configure"
+                page: () => Qt.createComponent("Pegel", "GeneralPage")
+                initialProperties: () => ({ app: root })
+            },
+            KirigamiSettings.ConfigurationModule {
+                moduleId: "accounts"
+                text: qsTr("Accounts")
+                icon.name: "im-user"
+                page: () => Qt.createComponent("Pegel", "AccountsPage")
+                initialProperties: () => ({ app: root })
+            },
+            KirigamiSettings.ConfigurationModule {
+                moduleId: "sources"
+                text: qsTr("quota-axi")
+                icon.name: "folder-open"
+                page: () => Qt.createComponent("Pegel", "SourcesPage")
+                initialProperties: () => ({ app: root })
+            },
+            KirigamiSettings.ConfigurationModule {
+                moduleId: "about"
+                text: qsTr("About Pegel")
+                icon.name: "help-about"
+                page: () => Qt.createComponent("org.kde.kirigamiaddons.formcard", "AboutPage")
+                category: qsTr("About")
+            }
+        ]
     }
     header: Controls.ToolBar {
         RowLayout {
@@ -201,28 +244,69 @@ Kirigami.ApplicationWindow {
             anchors.leftMargin: Kirigami.Units.largeSpacing
             Controls.Label {
                 objectName: "header"
-                Layout.fillWidth: true
                 text: root.report ? qsTr("Quota · %1").arg(Model.ago(root.now - root.report.readAt)) : qsTr("Quota")
                 font.bold: true
+                elide: Text.ElideRight
+                Layout.maximumWidth: implicitWidth
+                Layout.fillWidth: true
             }
+            // A button of its own rather than an action: only its icon turns while a reading the user asked for runs.
             Controls.ToolButton {
                 id: refreshButton
                 objectName: "refreshButton"
-                text: qsTr("Refresh now")
-                icon.name: "view-refresh"
-                display: Controls.AbstractButton.IconOnly
+                readonly property string label: qsTr("Refresh")
+                readonly property int buttonStyle: ToolbarStyle.display
+                // No text property: the KDE style paints text and icon into the background, so the button would show
+                // them twice next to its own content.
+                Accessible.name: label
+                Controls.ToolTip.text: label
+                Controls.ToolTip.visible: hovered && buttonStyle === Controls.AbstractButton.IconOnly
+                Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
                 onClicked: root.refresh(true)
-                RotationAnimator on rotation {
-                    running: root.manualReading
-                    from: 0; to: 360; duration: 1000; loops: Animation.Infinite
+                contentItem: GridLayout {
+                    flow: refreshButton.buttonStyle === Controls.AbstractButton.TextUnderIcon ? GridLayout.TopToBottom
+                                                                                          : GridLayout.LeftToRight
+                    columnSpacing: Kirigami.Units.smallSpacing
+                    rowSpacing: 0
+                    Kirigami.Icon {
+                        id: refreshIcon
+                        objectName: "refreshIcon"
+                        visible: refreshButton.buttonStyle !== Controls.AbstractButton.TextOnly
+                        source: "view-refresh"
+                        Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
+                        Layout.preferredWidth: Kirigami.Units.iconSizes.small
+                        Layout.preferredHeight: Kirigami.Units.iconSizes.small
+                        RotationAnimator on rotation {
+                            running: root.manualReading
+                            from: 0; to: 360; duration: 1000; loops: Animation.Infinite
+                            onRunningChanged: if (!running) refreshIcon.rotation = 0
+                        }
+                    }
+                    Controls.Label {
+                        objectName: "refreshLabel"
+                        visible: refreshButton.buttonStyle !== Controls.AbstractButton.IconOnly
+                        text: refreshButton.label
+                        Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
+                    }
                 }
             }
-            Controls.ToolButton {
-                objectName: "settingsButton"
-                text: qsTr("Settings")
-                icon.name: "configure"
-                display: Controls.AbstractButton.IconOnly
-                onClicked: prefs.openSettings()
+            Kirigami.ActionToolBar {
+                objectName: "toolbar"
+                alignment: Qt.AlignRight
+                display: ToolbarStyle.display
+                actions: [
+                    Kirigami.Action {
+                        text: qsTr("Settings")
+                        icon.name: "configure"
+                        onTriggered: root.openSettings()
+                    },
+                    Kirigami.Action {
+                        text: qsTr("About Pegel")
+                        icon.name: "help-about"
+                        displayHint: Kirigami.DisplayHint.AlwaysHide
+                        onTriggered: root.openSettings("about")
+                    }
+                ]
             }
         }
     }

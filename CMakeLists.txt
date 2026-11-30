@@ -1,17 +1,19 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 cmake_minimum_required(VERSION 3.21)
-project(pegel VERSION 0.1.4 LANGUAGES CXX
+project(pegel VERSION 0.1.5 LANGUAGES CXX
     DESCRIPTION "AI coding quota in the system tray"
     HOMEPAGE_URL "https://github.com/bdgraue/Pegel")
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 LinguistTools)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets DBus Qml Quick QuickControls2 LinguistTools)
 find_package(KF6StatusNotifierItem REQUIRED)
 find_package(KF6DBusAddons REQUIRED)
 find_package(KF6Kirigami REQUIRED)
+find_package(KF6CoreAddons REQUIRED)
+find_package(KF6I18n REQUIRED)
 
 qt_standard_project_setup(REQUIRES 6.5)
 
@@ -24,21 +26,22 @@ qt_add_qml_module(pegelcore
     URI Pegel
     VERSION 1.0
     NO_CACHEGEN
-    QML_FILES src/Main.qml src/LaneCard.qml src/WindowRow.qml src/Preferences.qml src/model.mjs
-    SOURCES src/quota.h src/quota.cpp src/launcher.h src/launcher.cpp src/tray.h src/tray.cpp
+    QML_FILES src/Main.qml src/LaneCard.qml src/WindowRow.qml src/model.mjs
+        src/GeneralPage.qml src/AccountsPage.qml src/SourcesPage.qml
+    SOURCES src/about.h src/about.cpp src/toolbarstyle.h src/toolbarstyle.cpp src/quota.h src/quota.cpp src/launcher.h src/launcher.cpp src/tray.h src/tray.cpp
     RESOURCES data/pegel.svg
 )
 
 target_include_directories(pegelcore PUBLIC src)
 target_link_libraries(pegelcore PUBLIC
-    Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Qml Qt6::Quick Qt6::QuickControls2
-    KF6::StatusNotifierItem
+    Qt6::Core Qt6::Gui Qt6::Widgets Qt6::DBus Qt6::Qml Qt6::Quick Qt6::QuickControls2
+    KF6::StatusNotifierItem KF6::CoreAddons
 )
 
 qt_add_executable(pegel src/main.cpp)
 target_compile_definitions(pegel PRIVATE PEGEL_VERSION="${PROJECT_VERSION}")
 # Linking the plugin target also registers the statically linked QML module.
-target_link_libraries(pegel PRIVATE pegelcore pegelcoreplugin KF6::DBusAddons)
+target_link_libraries(pegel PRIVATE pegelcore pegelcoreplugin KF6::DBusAddons KF6::I18nQml)
 
 # Every i18n/pegel_<language>.ts is compiled into the binary; a new language needs only its file (see README).
 # `cmake --build build --target update_translations` adds new source texts to all of them.
@@ -73,5 +76,5 @@ set(CPACK_DEBIAN_PACKAGE_HOMEPAGE "${PROJECT_HOMEPAGE_URL}")
 set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
 # QML modules are loaded at runtime, so dpkg-shlibdeps cannot see them.
 set(CPACK_DEBIAN_PACKAGE_DEPENDS
-    "qml6-module-org-kde-kirigami, qml6-module-org-kde-desktop, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-dialogs, qml6-module-qtquick-layouts, qml6-module-qtquick-templates, qml6-module-qtcore, qml6-module-qtqml, qml6-module-qtqml-models")
+    "qml6-module-org-kde-kirigami, qml6-module-org-kde-desktop, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-dialogs, qml6-module-org-kde-kirigamiaddons-formcard, qml6-module-org-kde-kirigamiaddons-settings, qml6-module-org-kde-kirigamiaddons-components, qml6-module-org-kde-coreaddons, qml6-module-qtquick-layouts, qml6-module-qtquick-templates, qml6-module-qtcore, qml6-module-qtqml, qml6-module-qtqml-models")
 include(CPack)
