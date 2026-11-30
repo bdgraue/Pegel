@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "fixture.h"
+
+#include <KLocalizedQmlContext>
 #include <QClipboard>
 #include <QDateTime>
 #include <QDir>
@@ -179,4 +181,6 @@ QString Fixture::clipboard() const
 void Fixture::qmlEngineAvailable(QQmlEngine *engine)
 {
     engine->rootContext()->setContextProperty("fixture", this);
+    // As in src/main.cpp: Kirigami Addons translate their own texts with i18nd() from this context.
+    KLocalization::setupLocalizedContext(engine);
 }

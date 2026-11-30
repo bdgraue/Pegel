@@ -2,6 +2,83 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="de_DE">
 <context>
+    <name>AccountsPage</name>
+    <message>
+        <source>Accounts</source>
+        <translation>Konten</translation>
+    </message>
+    <message>
+        <source>Show providers that are not set up</source>
+        <translation>Nicht eingerichtete Anbieter anzeigen</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n provider(s) not set up</source>
+        <translation>
+            <numerusform>%n Anbieter nicht eingerichtet</numerusform>
+            <numerusform>%n Anbieter nicht eingerichtet</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Show and read</source>
+        <translation>Anzeigen und lesen</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <source>Colour</source>
+        <translation>Farbe</translation>
+    </message>
+    <message>
+        <source>Colour of %1</source>
+        <translation>Farbe von %1</translation>
+    </message>
+    <message>
+        <source>Automatic colour</source>
+        <translation>Automatische Farbe</translation>
+    </message>
+</context>
+<context>
+    <name>GeneralPage</name>
+    <message>
+        <source>General</source>
+        <translation>Allgemein</translation>
+    </message>
+    <message>
+        <source>Reading and notifications</source>
+        <translation>Lesen und Benachrichtigungen</translation>
+    </message>
+    <message>
+        <source>Read every (minutes)</source>
+        <translation>Lesen alle (Minuten)</translation>
+    </message>
+    <message>
+        <source>Notify</source>
+        <translation>Benachrichtigen</translation>
+    </message>
+    <message>
+        <source>When a limit reaches the threshold, is used up or is available again</source>
+        <translation>Wenn ein Limit die Schwelle erreicht, aufgebraucht oder wieder verfügbar ist</translation>
+    </message>
+    <message>
+        <source>Notify at (%)</source>
+        <translation>Benachrichtigen ab (%)</translation>
+    </message>
+    <message>
+        <source>Count for the tray icon and notifications</source>
+        <translation>Für Tray-Symbol und Benachrichtigungen zählen</translation>
+    </message>
+    <message>
+        <source>Session</source>
+        <translation>Sitzung</translation>
+    </message>
+    <message>
+        <source>Start with the session</source>
+        <translation>Bei der Anmeldung starten</translation>
+    </message>
+</context>
+<context>
     <name>LaneCard</name>
     <message>
         <source>Copy command</source>
@@ -26,33 +103,6 @@
 <context>
     <name>Main</name>
     <message>
-        <source>Pegel</source>
-        <translation>Pegel</translation>
-    </message>
-    <message>
-        <source>quota-axi was not found.</source>
-        <translation>quota-axi wurde nicht gefunden.</translation>
-    </message>
-    <message>
-        <source>Quota · %1</source>
-        <translation>Kontingente · %1</translation>
-    </message>
-    <message>
-        <source>Quota</source>
-        <translation>Kontingente</translation>
-    </message>
-    <message>
-        <source>Refresh now</source>
-        <translation>Jetzt aktualisieren</translation>
-    </message>
-    <message>
-        <source>Settings</source>
-        <translation>Einstellungen</translation>
-    </message>
-</context>
-<context>
-    <name>Preferences</name>
-    <message>
         <source>5 hours</source>
         <translation>5 Stunden</translation>
     </message>
@@ -73,60 +123,52 @@
         <translation>Weitere Limits</translation>
     </message>
     <message>
-        <source>Settings</source>
-        <translation>Einstellungen</translation>
+        <source>Pegel</source>
+        <translation>Pegel</translation>
     </message>
     <message>
-        <source>Read every</source>
-        <translation>Aktualisieren alle</translation>
+        <source>quota-axi was not found.</source>
+        <translation>quota-axi wurde nicht gefunden.</translation>
     </message>
     <message>
-        <source>minutes</source>
-        <translation>Minuten</translation>
+        <source>Pegel settings</source>
+        <translation>Pegel-Einstellungen</translation>
     </message>
     <message>
-        <source>Notify at</source>
-        <translation>Benachrichtigen ab</translation>
-    </message>
-    <message>
-        <source>Count for the tray icon and notifications</source>
-        <translation>Für Tray-Symbol und Benachrichtigungen zählen</translation>
+        <source>General</source>
+        <translation>Allgemein</translation>
     </message>
     <message>
         <source>Accounts</source>
         <translation>Konten</translation>
     </message>
     <message>
-        <source>Colour of %1</source>
-        <translation>Farbe von %1</translation>
+        <source>quota-axi</source>
+        <translation>quota-axi</translation>
     </message>
     <message>
-        <source>Automatic colour</source>
-        <translation>Automatische Farbe</translation>
+        <source>About Pegel</source>
+        <translation>Über Pegel</translation>
     </message>
     <message>
-        <source>Claude profile folders</source>
-        <translation>Claude-Profilordner</translation>
+        <source>About</source>
+        <translation>Über</translation>
     </message>
     <message>
-        <source>Add folder</source>
-        <translation>Ordner hinzufügen</translation>
+        <source>Quota · %1</source>
+        <translation>Kontingente · %1</translation>
     </message>
     <message>
-        <source>Show providers that are not set up (%1)</source>
-        <translation>Nicht eingerichtete Anbieter anzeigen (%1)</translation>
+        <source>Quota</source>
+        <translation>Kontingente</translation>
     </message>
     <message>
-        <source>Path to quota-axi</source>
-        <translation>Pfad zu quota-axi</translation>
+        <source>Refresh</source>
+        <translation>Aktualisieren</translation>
     </message>
     <message>
-        <source>found automatically</source>
-        <translation>automatisch suchen</translation>
-    </message>
-    <message>
-        <source>Start with the session</source>
-        <translation>Bei der Anmeldung starten</translation>
+        <source>Settings</source>
+        <translation>Einstellungen</translation>
     </message>
 </context>
 <context>
@@ -153,6 +195,37 @@
     </message>
 </context>
 <context>
+    <name>SourcesPage</name>
+    <message>
+        <source>quota-axi</source>
+        <translation>quota-axi</translation>
+    </message>
+    <message>
+        <source>Program</source>
+        <translation>Programm</translation>
+    </message>
+    <message>
+        <source>Path to quota-axi</source>
+        <translation>Pfad zu quota-axi</translation>
+    </message>
+    <message>
+        <source>found automatically</source>
+        <translation>automatisch suchen</translation>
+    </message>
+    <message>
+        <source>Claude profile folders</source>
+        <translation>Claude-Profilordner</translation>
+    </message>
+    <message>
+        <source>Further folder</source>
+        <translation>Weiterer Ordner</translation>
+    </message>
+    <message>
+        <source>Add folder</source>
+        <translation>Ordner hinzufügen</translation>
+    </message>
+</context>
+<context>
     <name>Tray</name>
     <message>
         <source>Refresh now</source>
@@ -172,6 +245,22 @@
     <message>
         <source>Show only the tray icon; the window stays hidden.</source>
         <translation>Nur das Tray-Symbol anzeigen und das Fenster ausgeblendet lassen.</translation>
+    </message>
+    <message>
+        <source>The quota figures come from quota-axi, which Pegel runs; Pegel itself contacts no provider.</source>
+        <translation>Die Kontingente liefert quota-axi, das Pegel aufruft; Pegel selbst kontaktiert keinen Anbieter.</translation>
+    </message>
+    <message>
+        <source>Reads the quota of the coding accounts; installed separately.</source>
+        <translation>Liest die Kontingente der Coding-Konten; wird separat installiert.</translation>
+    </message>
+    <message>
+        <source>The herdr mod quota, which the presentation follows (MIT).</source>
+        <translation>Das herdr-Mod quota, an dem sich die Darstellung orientiert (MIT).</translation>
+    </message>
+    <message>
+        <source>The KDE integration follows Hafen.</source>
+        <translation>Die KDE-Einbindung folgt Hafen.</translation>
     </message>
 </context>
 <context>

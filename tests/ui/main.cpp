@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Pegel contributors
 
+#include "about.h"
 #include "fixture.h"
 
 #include <QApplication>
@@ -24,9 +25,7 @@ int main(int argc, char *argv[])
 
     // The same application object and style as src/main.cpp; the desktop style needs QApplication.
     QApplication app(argc, argv);
-    QApplication::setApplicationName(QStringLiteral("pegel"));
     QApplication::setOrganizationName(QStringLiteral("pegel"));
-    QApplication::setApplicationVersion(QStringLiteral("0.0.0"));
     QApplication::setQuitOnLastWindowClosed(false);
     QQuickStyle::setStyle(QStringLiteral("org.kde.desktop"));
     QIcon::setThemeName(QStringLiteral("breeze"));
@@ -41,6 +40,8 @@ int main(int argc, char *argv[])
         }
         QApplication::installTranslator(&translator);
     }
+    // After the translator, as in src/main.cpp, so that the about texts follow PEGEL_TEST_LANGUAGE.
+    setPegelAboutData(QStringLiteral("0.0.0"));
 
     return quick_test_main_with_setup(argc, argv, "pegel-ui", QUICK_TEST_SOURCE_DIR, &fixture);
 }

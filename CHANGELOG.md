@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5 · 30 November 2026
+
+The settings open in a window of their own with the pages General, Accounts, quota-axi and About Pegel, and apply every change at once. About Pegel shows the version, the licence, the libraries in use and the projects Pegel builds on. The toolbar follows the desktop's toolbar style (on KDE `[Toolbar style] ToolButtonStyle` in kdeglobals: icon only, text only, text beside or under the icon), also when it changes while Pegel runs; Refresh turns only its icon while a reading runs, and About Pegel sits in the overflow menu. The package now also depends on Kirigami Addons (FormCard, Settings, Components) and the CoreAddons QML module.
+
 ## 0.1.4 · 30 November 2026
 
 Unticked accounts are no longer read. Pegel leaves a provider out of the quota-axi call once all its accounts are unticked and no longer hands unticked Claude profiles to quota-axi; the default Claude profile is still read while any Claude account is ticked. Unticked accounts stay in the settings so they can be ticked again, and changing the ticks reads at once.
