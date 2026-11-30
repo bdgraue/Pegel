@@ -430,3 +430,23 @@ export function parseColors(text) {
     if (parsed.error || Object.values(parsed.value).every(isColor)) return parsed;
     return { value: {}, error: qsTr("The setting %1 is unreadable and was ignored.").arg("laneColors") };
 }
+
+// How the header shows its buttons: like the desktop, icons only, text only or both.
+export const TOOLBAR_BUTTONS = ["desktop", "icons", "text", "both"];
+
+export function parseToolbarButtons(text) {
+    if (TOOLBAR_BUTTONS.includes(text)) return { value: text, error: "" };
+    // Like the other settings: the value on disk stays until the user picks one, the error says it was ignored.
+    return { value: "desktop", error: qsTr("The setting %1 is unreadable and was ignored.").arg("toolbarButtons") };
+}
+
+// The header's AbstractButton.Display; desktopDisplay is the desktop's own style.
+export function toolbarDisplay(setting, desktopDisplay) {
+    switch (setting) {
+    case "desktop": return desktopDisplay;
+    case "icons": return 0;
+    case "text": return 1;
+    case "both": return 2;
+    }
+    throw new Error(qsTr("Unknown button style %1.").arg(String(setting)));
+}

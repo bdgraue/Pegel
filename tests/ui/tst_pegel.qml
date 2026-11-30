@@ -191,14 +191,40 @@ TestCase {
         compare(win.report.lanes.length, 0)
         compare(win.readError, null)
     }
-    function test_toolbar_follows_desktop_style() {
+    function test_toolbar_buttons() {
         open()
-        // Without the Plasma platform theme the tests get Qt's own choice; tst_toolbarstyle.cpp covers the KDE setting.
-        compare(named("toolbar").display, ToolbarStyle.display)
-        const iconOnly = ToolbarStyle.display === 0
-        compare(named("refreshLabel").visible, !iconOnly)
-        compare(named("refreshIcon").visible, ToolbarStyle.display !== 1)
+        const shows = name => [named(name + "Icon").visible, named(name + "Label").visible]
+        // Without the Plasma platform theme the desktop style is Qt's own; tst_toolbarstyle.cpp covers the KDE setting.
+        compare(named("refreshButton").buttonStyle, ToolbarStyle.display)
+        win.width = 600
+        const page = settingsPage("general")
+        setSwitch(page, "toolbarButtons:both", true)
+        compare(named("settings").toolbarButtons, "both")
+        compare(shows("refreshButton"), [true, true])
+        compare(shows("settingsButton"), [true, true])
+        // Too narrow for the labels: every button falls back to its icon, with the name as tooltip.
+        win.width = 260
+        tryCompare(named("refreshButton"), "buttonStyle", 0)
+        compare(shows("settingsButton"), [true, false])
         compare(named("refreshButton").Accessible.name, "Refresh")
+        setSwitch(page, "toolbarButtons:text", true)
+        compare(shows("refreshButton"), [false, true])
+        setSwitch(page, "toolbarButtons:icons", true)
+        win.width = 600
+        compare(shows("refreshButton"), [true, false])
+    }
+    function test_toolbar_setting_rejected() {
+        fixture.setSetting("toolbarButtons", "huge")
+        open()
+        verify(win.settingErrors.includes("The setting toolbarButtons is unreadable and was ignored."))
+        compare(named("refreshButton").buttonStyle, ToolbarStyle.display)
+        compare(named("settings").toolbarButtons, "huge")
+    }
+    function test_about_from_menu() {
+        open()
+        named("aboutItem").triggered()
+        const configuration = named("configuration")
+        tryVerify(() => configuration.configViewItem?.pageStack.currentItem?.aboutData !== undefined)
     }
     function test_about() {
         open()
@@ -263,10 +289,20 @@ TestCase {
         open()
         waitForRendering(win.contentItem)
         grabImage(win.contentItem.parent).save(fixture.artifact("list.png"))
+        win.width = 560
+        waitForRendering(win.contentItem)
+        grabImage(win.contentItem.parent).save(fixture.artifact("list-wide.png"))
+        win.width = 340
         for (const module of ["general", "accounts", "sources", "about"]) {
-            const window = settingsPage(module).Window.window
+            const page = settingsPage(module)
+            const window = page.Window.window
             waitForRendering(window.contentItem)
             grabImage(window.contentItem).save(fixture.artifact("settings-" + module + ".png"))
+            if (page.flickable.contentHeight > page.flickable.height) {
+                page.flickable.contentY = page.flickable.contentHeight - page.flickable.height
+                waitForRendering(window.contentItem)
+                grabImage(window.contentItem).save(fixture.artifact("settings-" + module + "-end.png"))
+            }
         }
     }
 }

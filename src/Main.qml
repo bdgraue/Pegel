@@ -32,6 +32,7 @@ Kirigami.ApplicationWindow {
         names: Model.parseSetting("names", config.names, {}),
         laneColors: Model.parseColors(config.laneColors),
         accounts: Model.parseAccounts(config.accounts),
+        toolbarButtons: Model.parseToolbarButtons(config.toolbarButtons),
         kinds: Model.parseSetting("kinds", config.kinds, Model.DEFAULT_KINDS),
         claudeManual: Model.parseSetting("claudeManual", config.claudeManual, []),
         claudeDisabled: Model.parseSetting("claudeDisabled", config.claudeDisabled, [])
@@ -174,6 +175,7 @@ Kirigami.ApplicationWindow {
         property string hidden: "[]"
         property string names: "{}"
         property string laneColors: "{}"
+        property string toolbarButtons: "desktop"
         property string accounts: "{}"
         property string claudeManual: "[]"
         property string claudeDisabled: "[]"
@@ -239,74 +241,61 @@ Kirigami.ApplicationWindow {
         ]
     }
     header: Controls.ToolBar {
+        id: headerBar
+        // The chosen button style, or the desktop's. Icons only when the labels do not fit beside the age, so that
+        // the buttons change together instead of one after the other moving into a menu.
+        readonly property int chosenStyle: Model.toolbarDisplay(root.parsed.toolbarButtons.value, ToolbarStyle.display)
+        readonly property bool labelsFit: chosenStyle === Controls.AbstractButton.TextOnly
+            || headerRow.width - headerRow.spacing * 3 - menuButton.implicitWidth - refreshButton.fullWidth
+               - settingsButton.fullWidth >= Kirigami.Units.gridUnit * 6
+        readonly property int buttonStyle: labelsFit ? chosenStyle : Controls.AbstractButton.IconOnly
         RowLayout {
+            id: headerRow
             anchors.fill: parent
             anchors.leftMargin: Kirigami.Units.largeSpacing
             Controls.Label {
                 objectName: "header"
-                text: root.report ? qsTr("Quota · %1").arg(Model.ago(root.now - root.report.readAt)) : qsTr("Quota")
-                font.bold: true
-                elide: Text.ElideRight
-                Layout.maximumWidth: implicitWidth
                 Layout.fillWidth: true
+                text: root.report ? qsTr("Updated %1").arg(Model.ago(root.now - root.report.readAt)) : ""
+                elide: Text.ElideRight
+                color: Kirigami.Theme.disabledTextColor
             }
-            // A button of its own rather than an action: only its icon turns while a reading the user asked for runs.
-            Controls.ToolButton {
+            HeaderButton {
                 id: refreshButton
                 objectName: "refreshButton"
-                readonly property string label: qsTr("Refresh")
-                readonly property int buttonStyle: ToolbarStyle.display
-                // No text property: the KDE style paints text and icon into the background, so the button would show
-                // them twice next to its own content.
-                Accessible.name: label
-                Controls.ToolTip.text: label
-                Controls.ToolTip.visible: hovered && buttonStyle === Controls.AbstractButton.IconOnly
-                Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
+                label: qsTr("Refresh")
+                iconName: "view-refresh"
+                buttonStyle: headerBar.buttonStyle
+                spinning: root.manualReading
                 onClicked: root.refresh(true)
-                contentItem: GridLayout {
-                    flow: refreshButton.buttonStyle === Controls.AbstractButton.TextUnderIcon ? GridLayout.TopToBottom
-                                                                                          : GridLayout.LeftToRight
-                    columnSpacing: Kirigami.Units.smallSpacing
-                    rowSpacing: 0
-                    Kirigami.Icon {
-                        id: refreshIcon
-                        objectName: "refreshIcon"
-                        visible: refreshButton.buttonStyle !== Controls.AbstractButton.TextOnly
-                        source: "view-refresh"
-                        Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
-                        Layout.preferredWidth: Kirigami.Units.iconSizes.small
-                        Layout.preferredHeight: Kirigami.Units.iconSizes.small
-                        RotationAnimator on rotation {
-                            running: root.manualReading
-                            from: 0; to: 360; duration: 1000; loops: Animation.Infinite
-                            onRunningChanged: if (!running) refreshIcon.rotation = 0
-                        }
-                    }
-                    Controls.Label {
-                        objectName: "refreshLabel"
-                        visible: refreshButton.buttonStyle !== Controls.AbstractButton.IconOnly
-                        text: refreshButton.label
-                        Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
-                    }
-                }
             }
-            Kirigami.ActionToolBar {
-                objectName: "toolbar"
-                alignment: Qt.AlignRight
-                display: ToolbarStyle.display
-                actions: [
-                    Kirigami.Action {
-                        text: qsTr("Settings")
-                        icon.name: "configure"
-                        onTriggered: root.openSettings()
-                    },
-                    Kirigami.Action {
+            HeaderButton {
+                id: settingsButton
+                objectName: "settingsButton"
+                label: qsTr("Settings")
+                iconName: "configure"
+                buttonStyle: headerBar.buttonStyle
+                onClicked: root.openSettings()
+            }
+            Controls.ToolButton {
+                id: menuButton
+                objectName: "menuButton"
+                icon.name: "application-menu"
+                display: Controls.AbstractButton.IconOnly
+                text: qsTr("Menu")
+                Controls.ToolTip.text: text
+                Controls.ToolTip.visible: hovered
+                Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
+                onClicked: appMenu.popup(menuButton, 0, menuButton.height)
+                Controls.Menu {
+                    id: appMenu
+                    Controls.MenuItem {
+                        objectName: "aboutItem"
                         text: qsTr("About Pegel")
                         icon.name: "help-about"
-                        displayHint: Kirigami.DisplayHint.AlwaysHide
                         onTriggered: root.openSettings("about")
                     }
-                ]
+                }
             }
         }
     }

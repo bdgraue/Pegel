@@ -61,6 +61,26 @@ FormCard.FormCardPage {
         }
     }
 
+    FormCard.FormHeader { title: qsTr("Buttons in the main window") }
+    FormCard.FormCard {
+        Repeater {
+            model: [
+                { value: "desktop", text: qsTr("Like the desktop"), description: qsTr("Follows the toolbar style set for the desktop") },
+                { value: "both", text: qsTr("Icons and text"), description: "" },
+                { value: "icons", text: qsTr("Icons only"), description: "" },
+                { value: "text", text: qsTr("Text only"), description: "" }
+            ]
+            FormCard.FormRadioDelegate {
+                required property var modelData
+                objectName: "toolbarButtons:" + modelData.value
+                text: modelData.text
+                description: modelData.description
+                checked: page.app.parsed.toolbarButtons.value === modelData.value
+                onToggled: if (checked) page.app.settings.toolbarButtons = modelData.value
+            }
+        }
+    }
+
     FormCard.FormHeader { title: qsTr("Session") }
     FormCard.FormCard {
         FormCard.FormCheckDelegate {

@@ -157,6 +157,12 @@ cases["leaves hidden accounts out of the read"] = a => {
     a.deepEqual(M.parseAccounts(JSON.stringify(known)).value,known);
     a.equal(M.parseAccounts('{"x":{"provider":"x"}}').error,"The setting accounts is unreadable and was ignored.");
 };
+cases["maps the button setting to a display style"] = a => {
+    a.deepEqual(M.TOOLBAR_BUTTONS.map(v => M.toolbarDisplay(v, 3)), [3, 0, 1, 2]);
+    a.deepEqual(M.parseToolbarButtons("text"), {value:"text", error:""});
+    a.deepEqual(M.parseToolbarButtons("huge"), {value:"desktop", error:"The setting toolbarButtons is unreadable and was ignored."});
+    a.throws(() => M.toolbarDisplay("huge", 2), /Unknown button style huge/);
+};
 cases["explains read failures and identifies broken settings"] = a => {
     a.deepEqual(M.readFailure(3,"line one\nboom\n"),{title:"quota-axi failed (exit 3)",detail:"boom",hint:""});
     a.equal(M.readFailure(-2,"").hint,M.INSTALL_HINT);

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 cmake_minimum_required(VERSION 3.21)
-project(pegel VERSION 0.1.5 LANGUAGES CXX
+project(pegel VERSION 0.1.6 LANGUAGES CXX
     DESCRIPTION "AI coding quota in the system tray"
     HOMEPAGE_URL "https://github.com/bdgraue/Pegel")
 
@@ -27,7 +27,7 @@ qt_add_qml_module(pegelcore
     VERSION 1.0
     NO_CACHEGEN
     QML_FILES src/Main.qml src/LaneCard.qml src/WindowRow.qml src/model.mjs
-        src/GeneralPage.qml src/AccountsPage.qml src/SourcesPage.qml
+        src/HeaderButton.qml src/GeneralPage.qml src/AccountsPage.qml src/SourcesPage.qml
     SOURCES src/about.h src/about.cpp src/toolbarstyle.h src/toolbarstyle.cpp src/quota.h src/quota.cpp src/launcher.h src/launcher.cpp src/tray.h src/tray.cpp
     RESOURCES data/pegel.svg
 )
