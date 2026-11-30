@@ -131,7 +131,6 @@ TestCase {
         const general = settingsPage("general")
         const interval = inPage(general, "intervalField")
         interval.value = 7
-        interval.valueModified()
         compare(named("settings").refreshMinutes, 7)
         setSwitch(general, "kind:model", true)
         compare(JSON.parse(named("settings").kinds).model, true)

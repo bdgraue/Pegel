@@ -18,7 +18,8 @@ FormCard.FormCardPage {
             from: 1
             to: 60
             value: page.app.settings.refreshMinutes
-            onValueModified: page.app.settings.refreshMinutes = value
+            // valueModified is missing from older Kirigami Addons (Ubuntu 26.04), so the change is compared instead.
+            onValueChanged: if (page.app.settings.refreshMinutes !== value) page.app.settings.refreshMinutes = value
         }
         FormCard.FormDelegateSeparator {}
         FormCard.FormSwitchDelegate {
@@ -37,7 +38,8 @@ FormCard.FormCardPage {
             from: 50
             to: 99
             value: page.app.settings.threshold
-            onValueModified: page.app.settings.threshold = value
+            // valueModified is missing from older Kirigami Addons (Ubuntu 26.04), so the change is compared instead.
+            onValueChanged: if (page.app.settings.threshold !== value) page.app.settings.threshold = value
         }
     }
 
