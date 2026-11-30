@@ -134,6 +134,29 @@ cases["discovers profiles and starts quota-axi with a clean environment"] = a =>
     a.deepEqual(M.invocation("","","/bin/sh",[]).args,["-lic","exec quota-axi --json --full"]);
     a.throws(()=>M.invocation("","","",[]),/was not found/);
 };
+cases["leaves hidden accounts out of the read"] = a => {
+    const known={"claude/default":{provider:"claude",label:"Claude",profileDir:"/h/.claude"},
+                 "claude/work":{provider:"claude",label:"Claude",profileDir:"/h/.claude-work"},
+                 "agy/default":{provider:"agy",label:"Antigravity",profileDir:""},
+                 "codex/default":{provider:"codex",label:"Codex",profileDir:""}};
+    a.deepEqual(M.readScope(known,[],"/h/.claude"),{providers:null,skippedDirs:[]});
+    a.deepEqual(M.readScope(known,["agy/default"],"/h/.claude"),{providers:["claude","codex"],skippedDirs:[]});
+    a.deepEqual(M.readScope(known,["claude/work"],"/h/.claude"),{providers:null,skippedDirs:["/h/.claude-work"]});
+    a.deepEqual(M.readScope(known,["claude/default"],"/h/.claude"),{providers:null,skippedDirs:[]});
+    a.deepEqual(M.readScope(known,["claude/default","claude/work"],"/h/.claude"),{providers:["agy","codex"],skippedDirs:["/h/.claude-work"]});
+    a.deepEqual(M.readScope(known,Object.keys(known),"/h/.claude").providers,[]);
+    a.deepEqual(M.invocation("","/bin/q","/bin/sh",[],["claude","codex"]).args,["--json","--full","--provider","claude,codex"]);
+    a.deepEqual(M.invocation("","","/bin/sh",[],["opencode-go"]).args,["-lic","exec quota-axi --json --full --provider opencode-go"]);
+    a.throws(()=>M.invocation("","/bin/q","",[],[]),/cannot ask quota-axi/);
+    a.throws(()=>M.invocation("","","/bin/sh",[],["x;rm"]),/cannot ask quota-axi/);
+    const r=report([row({accountKey:"a",accountLocator:{path:"/a"}}),row({provider:"codex",label:"Codex"})]);
+    const remembered=M.rememberAccounts({"agy/default":known["agy/default"]},r);
+    a.deepEqual(Object.keys(remembered),["agy/default","claude/a","codex/default"]);
+    a.deepEqual(remembered["claude/a"],{provider:"claude",label:"Claude",profileDir:"/a"});
+    a.deepEqual(M.knownLanes({"codex/default":known["codex/default"]}),[{key:"codex/default",provider:"codex",label:"Codex",profileDir:""}]);
+    a.deepEqual(M.parseAccounts(JSON.stringify(known)).value,known);
+    a.equal(M.parseAccounts('{"x":{"provider":"x"}}').error,"The setting accounts is unreadable and was ignored.");
+};
 cases["explains read failures and identifies broken settings"] = a => {
     a.deepEqual(M.readFailure(3,"line one\nboom\n"),{title:"quota-axi failed (exit 3)",detail:"boom",hint:""});
     a.equal(M.readFailure(-2,"").hint,M.INSTALL_HINT);

@@ -437,6 +437,10 @@
         <translation>quota-axi wurde nicht gefunden.</translation>
     </message>
     <message>
+        <source>Pegel cannot ask quota-axi about the providers %1.</source>
+        <translation>Pegel kann quota-axi nicht nach den Anbietern %1 fragen.</translation>
+    </message>
+    <message>
         <source>quota-axi could not be started</source>
         <translation>quota-axi konnte nicht gestartet werden</translation>
     </message>

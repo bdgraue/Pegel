@@ -135,6 +135,41 @@ TestCase {
         compare(String(named("laneBadge:claude/profile:bbb").color), automatic)
         compare(named("settings").laneColors, "{}")
     }
+    function test_hidden_accounts_are_not_read() {
+        open()
+        const argsOf = call => call.args.join(" ")
+        compare(argsOf(fixture.calls()[0]), "--json --full")
+        let p = prefs()
+        named("laneVisible:agy/default").checked = false
+        named("laneVisible:claude/profile:bbb").checked = false
+        p.accept()
+        tryVerify(() => fixture.calls().length === 2)
+        tryCompare(win, "reading", false)
+        compare(argsOf(fixture.calls()[1]), "--json --full --provider claude,codex,opencode-go,openrouter,grok,cursor")
+        compare(fixture.calls()[1].env.QUOTA_AXI_CLAUDE_PROFILES, fixture.path("home/.claude"))
+        verify(!win.report.lanes.some(l => l.provider === "agy"))
+        p = prefs()
+        compare(named("laneVisible:agy/default").checked, false)
+        named("laneVisible:agy/default").checked = true
+        named("laneVisible:claude/profile:bbb").checked = true
+        p.accept()
+        tryVerify(() => fixture.calls().length === 3)
+        tryCompare(win, "reading", false)
+        compare(argsOf(fixture.calls()[2]), "--json --full")
+        verify(win.report.lanes.some(l => l.provider === "agy"))
+    }
+    function test_nothing_is_read_when_every_account_is_hidden() {
+        open()
+        const p = prefs()
+        for (const lane of win.report.lanes)
+            named("laneVisible:" + lane.key).checked = false
+        p.accept()
+        tryCompare(win, "reading", false)
+        wait(500)
+        compare(fixture.calls().length, 1)
+        compare(win.report.lanes.length, 0)
+        compare(win.readError, null)
+    }
     function test_preferences_layout() {
         open()
         const view = prefs().contentItem

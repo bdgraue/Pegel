@@ -16,7 +16,7 @@ Pegel recognises Claude profiles by their usual contents in `~/.claude` and `~/.
 
 In the settings you set the read interval, the kinds of limits that count and the warning threshold. Per account, limit and cycle Pegel reports reaching the threshold, a limit that is used up and its release after the reset. The first successful read serves as the baseline.
 
-Each account has a colour for its badge. Pegel picks one from the provider name; the colour button next to the name field in the settings replaces it, and the reset button next to it brings the automatic colour back. You can put your own SVG logos in `~/.local/share/pegel/icons/<provider>.svg`, for example `claude.svg`. Without a logo the provider's initial is shown. The settings are stored in `~/.config/pegel/pegel.conf`.
+Each account has a colour for its badge. Pegel picks one from the provider name; the colour button next to the name field in the settings replaces it, and the reset button next to it brings the automatic colour back. Accounts you untick in the settings are not read. A provider whose accounts are all unticked is left out of the quota-axi call, and an unticked Claude profile is not handed to quota-axi. Two limits come from quota-axi: it always reads the default Claude profile `~/.claude` as long as any Claude account is ticked, and while a provider is left out, providers that a newer quota-axi adds only show up once every provider is ticked again. You can put your own SVG logos in `~/.local/share/pegel/icons/<provider>.svg`, for example `claude.svg`. Without a logo the provider's initial is shown. The settings are stored in `~/.config/pegel/pegel.conf`.
 
 ## Running from source
 

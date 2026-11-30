@@ -67,7 +67,8 @@ Kirigami.Dialog {
         showNotSetUp.checked = settings.showNotSetUp
         pathField.text = settings.quotaPath
         autostart.checked = Launcher.autostart
-        accounts = report ? report.lanes.slice() : []
+        // Accounts Pegel no longer asks quota-axi about are missing from the report but must stay listed.
+        accounts = Model.knownLanes(report ? Model.rememberAccounts(parsed.accounts.value, report) : parsed.accounts.value)
         defaultNames = Model.laneNames(accounts, {})
         manual = parsed.claudeManual.value.slice()
         disabled = parsed.claudeDisabled.value.slice()
@@ -120,7 +121,7 @@ Kirigami.Dialog {
             if (row.checked !== !!selected[row.modelData])
                 selected[row.modelData] = row.checked
         }
-        updateSetting("hidden", hidden)
+        const hiddenChanged = updateSetting("hidden", hidden)
         updateSetting("names", names)
         updateSetting("laneColors", laneColors)
         updateSetting("kinds", selected)
@@ -134,7 +135,7 @@ Kirigami.Dialog {
         settings.quotaPath = pathField.text.trim()
         if (Launcher.autostart !== autostart.checked)
             Launcher.autostart = autostart.checked
-        if (manualChanged || disabledChanged || pathChanged)
+        if (manualChanged || disabledChanged || pathChanged || hiddenChanged)
             readRequested()
     }
 

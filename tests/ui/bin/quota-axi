@@ -18,5 +18,13 @@ setTimeout(() => {
         process.exitCode = code;
         return;
     }
-    process.stdout.write(fs.readFileSync(path.join(dir, "response.json")));
+    // Like quota-axi, an explicit --provider list limits the report to those providers.
+    const args = process.argv.slice(2);
+    const at = args.indexOf("--provider");
+    const response = JSON.parse(fs.readFileSync(path.join(dir, "response.json"), "utf8"));
+    if (at >= 0 && Array.isArray(response.providers)) {
+        const wanted = args[at + 1].split(",");
+        response.providers = response.providers.filter(p => wanted.includes(p.provider));
+    }
+    process.stdout.write(JSON.stringify(response));
 }, Number(fs.readFileSync(path.join(dir, "delay"), "utf8")));

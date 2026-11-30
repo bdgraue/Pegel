@@ -27,6 +27,7 @@ Kirigami.ApplicationWindow {
         hidden: Model.parseSetting("hidden", config.hidden, []),
         names: Model.parseSetting("names", config.names, {}),
         laneColors: Model.parseColors(config.laneColors),
+        accounts: Model.parseAccounts(config.accounts),
         kinds: Model.parseSetting("kinds", config.kinds, Model.DEFAULT_KINDS),
         claudeManual: Model.parseSetting("claudeManual", config.claudeManual, []),
         claudeDisabled: Model.parseSetting("claudeDisabled", config.claudeDisabled, [])
@@ -93,13 +94,28 @@ Kirigami.ApplicationWindow {
             const candidates = Quota.claudeCandidates(parsed.claudeManual.value)
             const profiles = Model.claudeProfiles(candidates, disabled)
             rejectedFolders = profiles.rejected
-            const cmd = Model.invocation(config.quotaPath, Quota.findProgram("quota-axi"), Quota.loginShell(), profiles.dirs)
+            const scope = Model.readScope(parsed.accounts.value, parsed.hidden.value, candidates[0].canonicalPath)
+            if (scope.providers !== null && !scope.providers.length) {
+                // Every account is switched off: there is nothing to ask quota-axi about.
+                now = Date.now()
+                report = {readAt: now, lanes: []}
+                readError = null
+                nextResetAt = null
+                done()
+                return
+            }
+            const dirs = profiles.dirs.filter(dir => !scope.skippedDirs.includes(dir))
+            const cmd = Model.invocation(config.quotaPath, Quota.findProgram("quota-axi"), Quota.loginShell(), dirs,
+                                         scope.providers)
             Quota.run(cmd.program, cmd.args, cmd.env, (code, out, err) => {
                 try {
                     if (code === 0) {
                         now = Date.now()
                         const result = Model.parseReport(out, now, disabled, candidates[0].canonicalPath)
                         report = result
+                        const known = Model.rememberAccounts(parsed.accounts.value, result)
+                        if (JSON.stringify(known) !== JSON.stringify(parsed.accounts.value))
+                            config.accounts = JSON.stringify(known)
                         readError = null
                         nextResetAt = Model.nextResetRead(result, options, now)
                         const events = Model.notifications(memory, result, options, now)
@@ -144,6 +160,7 @@ Kirigami.ApplicationWindow {
         property string hidden: "[]"
         property string names: "{}"
         property string laneColors: "{}"
+        property string accounts: "{}"
         property string claudeManual: "[]"
         property string claudeDisabled: "[]"
         property bool showNotSetUp: false
