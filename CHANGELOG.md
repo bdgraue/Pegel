@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6 · 30 November 2026
+
+The settings let you choose how the buttons in the main window look: like the desktop, icons and text, icons only or text only. All header buttons now share one design, and when their labels do not fit, they all switch to icons together instead of moving into a menu one by one. The header shows only the time of the last reading, so it is no longer cut off; About Pegel is in the menu next to the buttons.
+
 ## 0.1.5 · 30 November 2026
 
 The settings open in a window of their own with the pages General, Accounts, quota-axi and About Pegel, and apply every change at once. About Pegel shows the version, the licence, the libraries in use and the projects Pegel builds on. The toolbar follows the desktop's toolbar style (on KDE `[Toolbar style] ToolButtonStyle` in kdeglobals: icon only, text only, text beside or under the icon), also when it changes while Pegel runs; Refresh turns only its icon while a reading runs, and About Pegel sits in the overflow menu. The package now also depends on Kirigami Addons (FormCard, Settings, Components) and the CoreAddons QML module.

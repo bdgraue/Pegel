@@ -18,7 +18,7 @@ The settings open in a window of their own, with the pages General, Accounts, qu
 
 Each account has a colour for its badge. Pegel picks one from the provider name; the colour button next to the name field in the settings replaces it, and the reset button next to it brings the automatic colour back. Accounts you untick in the settings are not read. A provider whose accounts are all unticked is left out of the quota-axi call, and an unticked Claude profile is not handed to quota-axi. Two limits come from quota-axi: it always reads the default Claude profile `~/.claude` as long as any Claude account is ticked, and while a provider is left out, providers that a newer quota-axi adds only show up once every provider is ticked again. You can put your own SVG logos in `~/.local/share/pegel/icons/<provider>.svg`, for example `claude.svg`. Without a logo the provider's initial is shown. The settings are stored in `~/.config/pegel/pegel.conf`.
 
-The buttons in the main window follow the desktop's toolbar style. On KDE that is the setting `ToolButtonStyle` in the group `[Toolbar style]` of `~/.config/kdeglobals`; Pegel picks up a change while it runs. About Pegel, in the settings and in the menu of the main window, names the version, the licence (GPL-3.0-or-later), the libraries in use and the projects Pegel builds on.
+The buttons in the main window show icons and text, icons only or text only, as chosen under General in the settings. The default follows the desktop's toolbar style; on KDE that is `ToolButtonStyle` in the group `[Toolbar style]` of `~/.config/kdeglobals`, and Pegel picks up a change while it runs. When the labels do not fit beside the time of the last reading, all buttons show their icons only. About Pegel, in the settings and in the menu of the main window, names the version, the licence (GPL-3.0-or-later), the libraries in use and the projects Pegel builds on.
 
 ## Running from source
 
@@ -40,6 +40,6 @@ ctest --test-dir build --output-on-failure
 
 GitHub builds no packages on its own. The [Package workflow](.github/workflows/package.yml) builds the `.deb` for Ubuntu 26.04 and 26.10 when it is started by hand, in the Actions tab or with `gh workflow run package.yml --ref <branch or tag>`. The packages are then attached to that run as artifacts.
 
-The UI tests use invented accounts, a temporary home directory and a D-Bus session of their own. The screenshots are then in `build/tests/ui/artifacts/`. `cmake --build build --target update_translations` updates the text catalogue for the German translation.
+`PEGEL_TEST_DESKTOP=kde` renders the screenshots with the Plasma platform theme and your own `kdeglobals`, and `PEGEL_TEST_LANGUAGE=de` in German; the other tests then fail on their texts. The UI tests use invented accounts, a temporary home directory and a D-Bus session of their own. The screenshots are then in `build/tests/ui/artifacts/`. `cmake --build build --target update_translations` updates the text catalogue for the German translation.
 
 The presentation follows the herdr mod **quota** by Lakris2407 (MIT). The KDE integration follows [Hafen](https://github.com/bdgraue/Hafen). The quota data comes from quota-axi.

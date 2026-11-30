@@ -70,6 +70,30 @@
         <translation>Für Tray-Symbol und Benachrichtigungen zählen</translation>
     </message>
     <message>
+        <source>Buttons in the main window</source>
+        <translation>Knöpfe im Hauptfenster</translation>
+    </message>
+    <message>
+        <source>Like the desktop</source>
+        <translation>Wie auf dem Desktop</translation>
+    </message>
+    <message>
+        <source>Follows the toolbar style set for the desktop</source>
+        <translation>Folgt dem für den Desktop eingestellten Werkzeugleistenstil</translation>
+    </message>
+    <message>
+        <source>Icons and text</source>
+        <translation>Symbole und Text</translation>
+    </message>
+    <message>
+        <source>Icons only</source>
+        <translation>Nur Symbole</translation>
+    </message>
+    <message>
+        <source>Text only</source>
+        <translation>Nur Text</translation>
+    </message>
+    <message>
         <source>Session</source>
         <translation>Sitzung</translation>
     </message>
@@ -155,12 +179,12 @@
         <translation>Über</translation>
     </message>
     <message>
-        <source>Quota · %1</source>
-        <translation>Kontingente · %1</translation>
+        <source>Updated %1</source>
+        <translation>Stand: %1</translation>
     </message>
     <message>
-        <source>Quota</source>
-        <translation>Kontingente</translation>
+        <source>Menu</source>
+        <translation>Menü</translation>
     </message>
     <message>
         <source>Refresh</source>
@@ -540,6 +564,10 @@
     <message>
         <source>quota-axi failed (exit %1)</source>
         <translation>quota-axi ist mit Exitcode %1 fehlgeschlagen</translation>
+    </message>
+    <message>
+        <source>Unknown button style %1.</source>
+        <translation>Unbekannter Knopfstil %1.</translation>
     </message>
     <message>
         <source>The setting %1 is unreadable and was ignored.</source>

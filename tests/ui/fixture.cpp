@@ -169,8 +169,13 @@ QString Fixture::artifact(const QString &name) const
     QDir dir(QStringLiteral(PEGEL_TEST_ARTIFACT_DIR));
     if (!dir.mkpath("."))
         qFatal("Could not create artifact directory.");
-    const QString lang = qEnvironmentVariable("PEGEL_TEST_LANGUAGE");
-    return dir.filePath(lang.isEmpty() ? name : lang + '-' + name);
+    QString prefix;
+    for (const char *variable : {"PEGEL_TEST_DESKTOP", "PEGEL_TEST_LANGUAGE"}) {
+        const QString value = qEnvironmentVariable(variable);
+        if (!value.isEmpty())
+            prefix += value + '-';
+    }
+    return dir.filePath(prefix + name);
 }
 
 QString Fixture::clipboard() const
