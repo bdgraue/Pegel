@@ -80,6 +80,33 @@ TestCase {
         compare(tray.warning, true)
         compare(tray.subtitle.split("\n")[0], "Claude · Default: 82 %")
     }
+    function test_keeps_cards_on_reading() {
+        open()
+        const card = named("lane:claude/profile:aaa")
+        const row = named("window:claude/profile:aaa:five_hour")
+        // Equal data would leave the old model in place as well; a real reading brings new figures.
+        const response = fixture.scenario()
+        response.providers[0].windows[0].percentUsed = 83
+        fixture.setResponse(response)
+        readAgain()
+        verify(named("lane:claude/profile:aaa") === card)
+        verify(named("window:claude/profile:aaa:five_hour") === row)
+        compare(named("percent:claude/profile:aaa:five_hour").text, "83 %")
+    }
+    function test_keeps_windows_of_unreadable_account() {
+        open()
+        const response = fixture.scenario()
+        const account = response.providers[0]
+        account.windows = []
+        account.state = {status: "unavailable", error: "not running"}
+        fixture.setResponse(response)
+        readAgain()
+        compare(named("percent:claude/profile:aaa:five_hour").text, "82 %")
+        verify(named("detail:claude/profile:aaa:five_hour").text.length > 0)
+        compare(named("laneProblem:claude/profile:aaa").text, "Not available: not running")
+        verify(named("laneAge:claude/profile:aaa").text.startsWith("Reading from"))
+        verify(named("lane:claude/profile:aaa").opacity < 1)
+    }
     function test_failure() {
         open()
         fixture.failWith(3, "boom")

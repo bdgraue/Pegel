@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+An account that cannot be read, for example because its app is not running, keeps the limits of its last reading on show, dimmed and with the time of that reading, so the reset times stay visible; before, only the error remained. These old limits count for neither the tray icon nor the notifications. A new reading updates the account cards in place instead of building them anew. quota-axi reporting the same limit window twice for one account is rejected as an invalid report.
+
 ## 0.1.6 · 30 November 2026
 
 The settings let you choose how the buttons in the main window look: like the desktop, icons and text, icons only or text only. All header buttons now share one design, and when their labels do not fit, they all switch to icons together instead of moving into a menu one by one. The header shows only the time of the last reading, so it is no longer cut off; About Pegel is in the menu next to the buttons.
