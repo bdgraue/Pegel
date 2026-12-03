@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.7 · 3 December 2026
 
 An account that cannot be read, for example because its app is not running, keeps the limits of its last reading on show, dimmed and with the time of that reading, so the reset times stay visible; before, only the error remained. These old limits count for neither the tray icon nor the notifications. A new reading updates the account cards in place instead of building them anew. quota-axi reporting the same limit window twice for one account is rejected as an invalid report.
 
