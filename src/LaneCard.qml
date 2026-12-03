@@ -16,6 +16,17 @@ ColumnLayout {
     required property var colors
     readonly property var problem: Model.laneProblem(lane, now)
     readonly property url logo: Quota.providerIcon(lane.provider)
+    // The rows count window ids, so a new reading updates them instead of recreating them.
+    property var windowIds: []
+    property var windowById: ({})
+    function syncWindows() {
+        const rows = Model.keyedRows({keys: windowIds, byKey: windowById}, lane.windows, w => w.id)
+        windowById = rows.byKey
+        if (rows.changed)
+            windowIds = rows.keys
+    }
+    onLaneChanged: syncWindows()
+    Component.onCompleted: syncWindows()
     objectName: "lane:" + lane.key
     opacity: Model.isOld(lane, now, refreshMs) ? 0.6 : 1
     spacing: 0
@@ -81,12 +92,12 @@ ColumnLayout {
             text: Model.creditsText(card.lane)
         }
         Repeater {
-            model: card.lane.windows
+            model: card.windowIds
             WindowRow {
-                required property var modelData
+                required property string modelData
                 Layout.fillWidth: true
-                rowKey: card.lane.key + ":" + modelData.id
-                view: Model.windowView(card.lane, modelData, card.now, card.refreshMs)
+                rowKey: card.lane.key + ":" + modelData
+                view: Model.windowView(card.lane, card.windowById[modelData], card.now, card.refreshMs)
                 colors: card.colors
             }
         }

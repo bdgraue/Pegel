@@ -45,6 +45,16 @@ Kirigami.ApplicationWindow {
     readonly property var settingErrors: Object.keys(parsed).map(k => parsed[k].error).filter(Boolean)
         .concat(rejectedFolders.map(r => r.path + ": " + r.reason))
     readonly property var names: report ? Model.laneNames(report.lanes, options.names) : ({})
+    readonly property var shownLanes: report ? Model.visibleLanes(report, options) : []
+    // The list counts lane keys, so a new reading updates the cards instead of recreating them.
+    property var laneKeys: []
+    property var laneByKey: ({})
+    onShownLanesChanged: {
+        const rows = Model.keyedRows({keys: laneKeys, byKey: laneByKey}, shownLanes, lane => lane.key)
+        laneByKey = rows.byKey
+        if (rows.changed)
+            laneKeys = rows.keys
+    }
     readonly property var trayView: Model.trayState(report ?? {lanes: []}, options, now, readError)
     readonly property var colors: {
         const yellow = Kirigami.Theme.neutralTextColor
@@ -126,7 +136,7 @@ Kirigami.ApplicationWindow {
                 try {
                     if (code === 0) {
                         now = Date.now()
-                        const result = Model.parseReport(out, now, disabled, candidates[0].canonicalPath)
+                        const result = Model.keepLastWindows(report, Model.parseReport(out, now, disabled, candidates[0].canonicalPath))
                         report = result
                         const known = Model.rememberAccounts(parsed.accounts.value, result)
                         if (JSON.stringify(known) !== JSON.stringify(parsed.accounts.value))
@@ -333,11 +343,11 @@ Kirigami.ApplicationWindow {
                         width: scroll.availableWidth
                         spacing: 0
                         Repeater {
-                            model: root.report ? Model.visibleLanes(root.report, root.options) : []
+                            model: root.laneKeys
                             LaneCard {
-                                required property var modelData
+                                required property string modelData
                                 Layout.fillWidth: true
-                                lane: modelData
+                                lane: root.laneByKey[modelData]
                                 name: root.names[lane.key] ?? lane.label
                                 accent: Model.laneColor(lane, root.parsed.laneColors.value)
                                 now: root.now

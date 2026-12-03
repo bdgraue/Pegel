@@ -93,9 +93,14 @@ export function parseReport(stdout, readAt, disabledDirs, defaultClaudeDir = "")
         const profileDir = row.accountLocator?.path || (implicitDefault ? defaultClaudeDir : "");
         if (profileDir && disabledDirs.includes(profileDir)) continue;
         const windows = row.windows.map(w => normalizeWindow(w, state.untrustedWindowIds || []));
+        const windowIds = new Set();
+        for (const w of windows) {
+            if (windowIds.has(w.id)) throw new Error(qsTr("quota-axi reported the limit window %1 twice for %2.").arg(w.id).arg(key));
+            windowIds.add(w.id);
+        }
         const credits = row.credits;
         lanes.push({ key, provider: row.provider, label: row.label || row.provider, plan: row.plan || "",
-            status: state.status, notSetUp: row.notSetUp === true,
+            status: state.status, notSetUp: row.notSetUp === true, carried: false,
             refreshedAt: timestamp(state.refreshedAt) ?? (state.status === "fresh" ? readAt : null),
             error: state.error || "", reason: state.reason || "", remedyCommand: state.remedyCommand || "",
             retryAfter: timestamp(state.retryAfter), profileDir, email: row.account?.email || "",
@@ -139,7 +144,7 @@ export function clock(at, now) {
 }
 
 export function isOld(lane, now, refreshMs) {
-    return lane.status === "stale" || lane.refreshedAt === null || now - lane.refreshedAt > 2 * refreshMs;
+    return lane.carried || lane.status === "stale" || lane.refreshedAt === null || now - lane.refreshedAt > 2 * refreshMs;
 }
 
 function windowLabel(lane, w) {
@@ -221,6 +226,35 @@ export function laneNames(lanes, names) {
 export function visibleLanes(report, options) {
     return (report?.lanes || []).filter(l => !options.hidden.includes(l.key) && (!l.notSetUp || options.showNotSetUp));
 }
+// Rows for a Repeater that counts keys: a new array as model would recreate every delegate on each reading.
+// changed tells whether an entry came, went or moved; only then does the Repeater need the new keys. byKey still holds
+// the entries of the previous keys, because a delegate about to go may evaluate once more against data already gone.
+export function keyedRows(previous, entries, keyOf) {
+    const keys = entries.map(keyOf);
+    const byKey = {};
+    for (const key of previous.keys) byKey[key] = previous.byKey[key];
+    const seen = new Set();
+    entries.forEach((entry, i) => {
+        if (seen.has(keys[i])) throw new Error(qsTr("The row %1 appears twice.").arg(keys[i]));
+        seen.add(keys[i]);
+        byKey[keys[i]] = entry;
+    });
+    const changed = keys.length !== previous.keys.length || keys.some((key, i) => key !== previous.keys[i]);
+    return { keys, byKey, changed };
+}
+// An account that cannot be read (its app is not running, the network is down) comes without windows. Its last windows
+// stay on show with their reading time, so the resets remain visible; as old windows they count for neither the tray
+// nor the notifications.
+export function keepLastWindows(previous, current) {
+    if (!previous) return current;
+    const before = new Map(previous.lanes.map(lane => [lane.key, lane]));
+    return Object.assign({}, current, { lanes: current.lanes.map(lane => {
+        const last = before.get(lane.key);
+        if (lane.windows.length || !last?.windows.length) return lane;
+        return Object.assign({}, lane, { windows: last.windows, runway: last.runway, refreshedAt: last.refreshedAt,
+                                         carried: true });
+    }) });
+}
 export function notSetUpCount(report) { return (report?.lanes || []).filter(l => l.notSetUp).length; }
 export function planText(lane) { return lane.plan.charAt(0).toUpperCase() + lane.plan.slice(1); }
 
@@ -238,7 +272,7 @@ export function laneSummary(lane, now) {
 }
 
 export function laneProblem(lane, now) {
-    if (["fresh", "stale"].includes(lane.status) && lane.windows.length) return null;
+    if (["fresh", "stale"].includes(lane.status) && lane.windows.length && !lane.carried) return null;
     let text;
     if (lane.reason === "credentials_expired") text = qsTr("Session expired");
     else if (lane.status === "auth_required") text = qsTr("Sign-in required");

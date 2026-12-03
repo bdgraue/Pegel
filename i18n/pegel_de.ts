@@ -326,6 +326,10 @@
         <translation>quota-axi hat den unbekannten Status %1 gemeldet.</translation>
     </message>
     <message>
+        <source>quota-axi reported the limit window %1 twice for %2.</source>
+        <translation>quota-axi hat das Limit-Fenster %1 für %2 doppelt gemeldet.</translation>
+    </message>
+    <message>
         <source>%1 d %2 h</source>
         <translation>%1 T %2 Std.</translation>
     </message>
@@ -460,6 +464,10 @@
     <message>
         <source>%1 · %2</source>
         <translation>%1 · %2</translation>
+    </message>
+    <message>
+        <source>The row %1 appears twice.</source>
+        <translation>Die Zeile %1 kommt doppelt vor.</translation>
     </message>
     <message>
         <source>used up</source>

@@ -25,6 +25,7 @@ cases["reads supported reports between shell messages and rejects invalid report
     a.throws(() => M.parseReport('{"schemaVersion":7}', NOW, []), /schema version 7/);
     a.throws(() => M.parseReport('{"schemaVersion":6}', NOW, []), /no provider list/);
     a.throws(() => report([row(), row()]), /claude\/default twice/);
+    a.throws(() => report([row({windows:[win(), win()]})]), /limit window five twice/);
     a.throws(() => report([row({state:{status:"weird"}})]), /unknown status weird/);
 };
 cases["reads account selectors, window cycles, trusted forecasts and runway"] = a => {
@@ -244,4 +245,45 @@ cases["never coerces malformed numbers or missing quotas to zero"] = a => {
     a.throws(() => report([row({windows:[win({resetsAt:"bad date"})]})]), /invalid timestamp/);
     a.equal(view({percentUsed:null,usedCredits:3,limitCredits:10,creditUnit:"tokens"}).detail,"3.00 of 10.00 tokens");
     a.equal(view({percentUsed:null}).detail,"");
+};
+cases["keeps the row keys while only the data changes"] = a => {
+    const first = M.keyedRows({keys: [], byKey: {}}, [{key: "a", n: 1}, {key: "b", n: 1}], e => e.key);
+    a.deepEqual(first.keys, ["a", "b"]);
+    const second = M.keyedRows(first, [{key: "a", n: 2}, {key: "b", n: 2}], e => e.key);
+    a.equal(first.changed, true);
+    a.equal(second.changed, false);
+    a.equal(second.byKey.a.n, 2);
+    // A row about to go may evaluate once more, so the entry of a removed key stays for one change.
+    const third = M.keyedRows(second, [{key: "b", n: 3}], e => e.key);
+    a.deepEqual(third.keys, ["b"]);
+    a.equal(third.changed, true);
+    a.equal(third.byKey.a.n, 2);
+    a.equal(M.keyedRows(third, [{key: "b", n: 4}], e => e.key).byKey.a, undefined);
+    a.equal(M.keyedRows(third, [{key: "c"}, {key: "b"}], e => e.key).changed, true);
+    a.throws(() => M.keyedRows(third, [{key: "b"}, {key: "b"}], e => e.key), /row b appears twice/);
+};
+cases["keeps the last windows of an account that delivers none"] = a => {
+    const before = report([row({windows:[win()]}), row({provider:"codex", label:"Codex", windows:[win()]})]);
+    const later = NOW + 10 * minute;
+    const failed = M.parseReport(JSON.stringify({ schemaVersion: 6, providers: [
+        row({state:{status:"unavailable", error:"agy is not running"}}),
+        row({provider:"codex", label:"Codex", windows:[win({percentUsed:90})]})] }), later, []);
+    const kept = M.keepLastWindows(before, failed);
+    const lane = kept.lanes[0];
+    a.equal(lane.windows.length, 1);
+    a.equal(lane.refreshedAt, NOW);
+    a.equal(lane.status, "unavailable");
+    a.equal(lane.carried, true);
+    a.equal(M.laneProblem(lane, later).text, "Not available: agy is not running");
+    a.equal(M.isOld(lane, later, opts.refreshMs), true);
+    a.equal(M.laneAge(lane, later, opts.refreshMs), "Reading from 10 min ago");
+    a.match(M.windowView(lane, lane.windows[0], later, opts.refreshMs).detail, /^resets in 8 min/);
+    a.equal(kept.lanes[1].windows[0].percentUsed, 90);
+    a.deepEqual(M.countedWindows(kept, opts, later).map(item => item.lane.key), ["codex/default"]);
+    // A reading that again has no windows keeps the original reading time.
+    const again = M.keepLastWindows(kept, M.parseReport(JSON.stringify({ schemaVersion: 6, providers: [
+        row({state:{status:"fresh"}})] }), later + 30 * minute, []));
+    a.equal(again.lanes[0].refreshedAt, NOW);
+    a.equal(M.laneProblem(again.lanes[0], later + 30 * minute).text, "Not available");
+    a.equal(M.keepLastWindows(null, failed), failed);
 };
